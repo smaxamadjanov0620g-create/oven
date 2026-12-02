@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор OVEN</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#14171a">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>(function(){try{var t=null;try{t=localStorage.getItem("oven_theme")}catch(e){}if(t!=="light"&&t!=="dark"){var w=window.Telegram&&window.Telegram.WebApp;t=(w&&w.colorScheme)||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){}})()</script>
+<style>
+/* Тёмное чертёжное поле в духе AutoCAD 2025: тонкие линии, зелёные размеры, красные осевые, синий акцент. */
+:root{
+  --bg:#1a1d21; --paper:#23272d; --card:#2b3037; --ink:#e9edf1; --muted:#9aa5b1; --rule:#434a53;
+  --blue:#0b7fc0; --blue2:#3db8f5; --accent:#ff9a1f; --accentT:#ff9a1f; --cad:#212830; --grid:#2c3540; --dim:#3ee08a;
+  --steel:#2f3a47; --steel2:#27303b; --edge:#f1f5f9; --sup:#ff7a45; --ret:#3aa0ff; --ok:#46d37a; --bad:#ff6b6b;
+  --top:#14171a; --topInk:#fff; --onAccent:#14171a; --cotx:#0e1318; --edgeTx:#10151a; --axis:#ff5252; --hid:#ffd23f; --od:#ffe0b3;
+  --okbg:#173322; --okfg:#6fe39a; --okbd:#2c6b44; --cubg:#3a2a12; --cufg:#ffb259; --cubd:#7a5420; --warnbg:#322719; --shade:rgba(0,0,0,.45); --veil:rgba(0,0,0,.65);
+  --font:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Cascadia Mono',Consolas,'SF Mono',Menlo,'DejaVu Sans Mono',ui-monospace,monospace;
+}
+/* Дневная тема: белое чертёжное поле, тёмные линии (как печатный лист AutoCAD) */
+:root[data-theme="light"]{
+  --bg:#e9edf1; --paper:#e1e6eb; --card:#ffffff; --ink:#1b232b; --muted:#566170; --rule:#c0c8d0;
+  --blue:#0b6fa8; --blue2:#0b6fa8; --accent:#ff9a1f; --accentT:#a85400; --cad:#ffffff; --grid:#e7ebef; --dim:#0a7a3d;
+  --steel:#dfe5ea; --steel2:#edf0f3; --edge:#1b232b; --sup:#d9480f; --ret:#1971c2; --ok:#177a3c; --bad:#c92a2a;
+  --top:#f3f5f7; --topInk:#1b232b; --onAccent:#14171a; --cotx:#ffffff; --edgeTx:#ffffff; --axis:#d32f2f; --hid:#9a6b00; --od:#ffe0b3;
+  --okbg:#e3f5e9; --okfg:#14612f; --okbd:#9ad2ae; --cubg:#fff0d9; --cufg:#8a4500; --cubd:#e6b36a; --warnbg:#fff3df; --shade:rgba(0,0,0,.18); --veil:rgba(20,30,40,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.4;color-scheme:dark}
+:root[data-theme="light"],:root[data-theme="light"] body{color-scheme:light}
+button{font:inherit;color:inherit}
+.top{background:var(--top);border-bottom:1px solid var(--rule);color:var(--topInk);display:flex;align-items:center;gap:14px;padding:10px 20px}
+.top b{font-size:20px;letter-spacing:.14em;font-weight:700;padding-right:14px;border-right:2px solid var(--blue2)}
+.top span{color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.ctl{display:flex;gap:6px;margin-left:6px}
+.tb{min-width:42px;height:34px;padding:0 10px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--topInk);cursor:pointer;font-family:var(--mono);font-size:13px;letter-spacing:.04em}
+.tb:hover{border-color:var(--blue2)}
+.tb:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.top a{margin-left:auto;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:13.5px}
+.tabs{display:flex;gap:0;padding:0 20px;overflow-x:auto;scrollbar-width:thin;background:var(--paper);border-bottom:1px solid var(--rule)}
+.tab{border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;padding:11px 16px;white-space:nowrap;cursor:pointer;color:var(--muted);font-size:14px}
+.tab:hover{color:var(--ink);background:#2a2f36}
+.tab[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--blue2);background:var(--card)}
+.tab:focus-visible,.opt:focus-visible,.go:focus-visible,.qb:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;padding:16px 20px 120px;max-width:1280px;margin:0 auto}
+.sheet{background:var(--card);border:1px solid var(--rule);border-radius:3px;overflow:hidden;align-self:start;position:sticky;top:12px}
+.sheet svg{display:block;width:100%;height:auto;aspect-ratio:900/620;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,var(--cad)}
+.cap{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.cap>span{padding:8px 12px}
+.cap>span+span{border-left:1px solid var(--rule)}
+.cap code{font-family:var(--mono);color:var(--ink);font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 12px;border-top:1px solid var(--rule);font-size:13px}
+.legend i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--edge);color:var(--edgeTx);font-size:11px;font-weight:700;font-family:var(--mono);margin-right:6px}
+.legend .sup{background:var(--sup)} .legend .ret{background:var(--ret)}
+.panel{display:flex;flex-direction:column;gap:12px}
+.group{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:12px 14px}
+.group h3{margin:0 0 9px;font-size:11.5px;font-weight:600;color:var(--blue2);text-transform:uppercase;letter-spacing:.1em}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--rule);background:var(--paper);border-radius:2px;padding:8px 12px;cursor:pointer;position:relative;min-height:40px}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--blue2);background:var(--blue);color:#fff}
+.opt .od{display:block;font-size:11px;color:var(--accentT);line-height:1.1}
+.opt[aria-pressed="true"] .od{color:var(--od)}
+.opt.multi[aria-pressed="true"]::before{content:"✓ "}
+.sum{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:14px}
+.sum h2{margin:0 0 6px;font-size:17px;letter-spacing:.02em}
+.sum ul{margin:0 0 10px;padding-left:18px;color:var(--ink)}
+.sum li{margin:2px 0}
+.badge{display:inline-block;border-radius:2px;padding:3px 10px;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.badge.ok{background:var(--okbg);color:var(--okfg);border:1px solid var(--okbd)} .badge.custom{background:var(--cubg);color:var(--cufg);border:1px solid var(--cubd)}
+.warn{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--warnbg);font-size:13.5px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--top);border-top:1px solid var(--rule);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:center;z-index:5}
+.qty{display:flex;align-items:center;gap:6px}
+.qb{width:40px;height:40px;border-radius:2px;border:1px solid var(--rule);background:var(--paper);font-size:20px;cursor:pointer}
+.qty output{min-width:64px;text-align:center;font-family:var(--mono)}
+.go{flex:1;max-width:420px;min-height:46px;border:0;border-radius:2px;background:var(--accent);color:var(--onAccent);font-weight:700;font-size:15.5px;letter-spacing:.03em;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.modal{position:fixed;inset:0;background:var(--veil);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--rule);border-radius:3px;max-width:520px;width:100%;padding:18px;max-height:90%;overflow:auto}
+.modal pre{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:var(--cad);color:var(--ink);padding:10px;border-radius:2px;margin:10px 0}
+.modal .row{display:flex;gap:10px;justify-content:flex-end}
+.modal button{min-height:40px;padding:0 16px;border-radius:2px;border:1px solid var(--rule);background:var(--paper);cursor:pointer}
+.modal button.pri{background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-weight:700}
+.m-only{display:none}
+.opts.tg .opt{min-width:44px;text-align:center;padding:8px 10px}
+.per{margin-top:10px;border:1px solid var(--rule);border-radius:2px;padding:2px 12px 8px;background:var(--paper)}
+.per>summary{cursor:pointer;padding:10px 0;font-size:13.5px;font-weight:600;list-style-position:inside}
+.per>summary:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--rule)}
+.drow:last-of-type{border-bottom:0}
+.drow label{font-size:13.5px;line-height:1.25}
+.drow small{display:block;color:var(--muted);font-size:11.5px}
+.drow small b{color:var(--accentT);font-weight:600}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.sb{width:36px;height:36px;border:1px solid var(--rule);background:var(--paper);border-radius:2px;font-size:18px;line-height:1;cursor:pointer}
+.step input,.fld input{width:76px;height:36px;text-align:center;border:1px solid var(--rule);border-radius:2px;font-family:var(--mono);font-size:15px;background:var(--cad);color:var(--ink)}
+.step input:focus-visible,.fld input:focus-visible,.sb:focus-visible,.lnk:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.sel{height:36px;min-width:92px;border:1px solid var(--rule);border-radius:2px;background:var(--cad);color:var(--ink);font-family:var(--mono);font-size:14px;padding:0 8px}
+.sel:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3{margin:0;flex:1}
+details.fold>summary::after{content:"▾";color:var(--muted);font-size:14px;transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold[open]>summary{margin-bottom:8px}
+details.fold>summary:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+.sumres{font-family:var(--mono);font-size:13px;color:var(--dim);white-space:nowrap}
+.sumres.cu{color:var(--accentT);font-family:var(--font);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.lnk{margin-top:8px;border:1px solid var(--rule);background:var(--paper);border-radius:2px;padding:7px 12px;cursor:pointer;font-size:13px}
+.calc .sub,.group .sub{margin:12px 0 6px;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.calc .big{font-size:26px;font-weight:600;font-family:var(--mono);line-height:1.1;color:var(--dim)}
+.calc .ln{font-size:13px;margin:3px 0}
+.calc .ok{color:var(--ok)} .calc .bad{color:var(--bad);font-weight:600}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.fld span{font-size:13.5px}
+.fld small{display:block;font-size:11.5px;color:var(--muted)}
+.fld input{width:84px}
+.calc .res{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;margin-top:8px}
+/* SVG: линии как в чертёжной программе */
+svg .steel{fill:var(--steel);stroke:var(--edge);stroke-width:1.1px;vector-effect:non-scaling-stroke}
+svg .steelL{fill:var(--steel2);stroke:#cfd8e1;stroke-width:1px;vector-effect:non-scaling-stroke}
+svg .hl{fill:#fff;opacity:.1}
+svg .sup{fill:var(--sup);stroke:var(--edge);stroke-width:.9px;vector-effect:non-scaling-stroke}
+svg .ret{fill:var(--ret);stroke:var(--edge);stroke-width:.9px;vector-effect:non-scaling-stroke}
+svg .thr{fill:url(#thr);stroke:var(--edge);stroke-width:1px;vector-effect:non-scaling-stroke}
+svg .axis{stroke:var(--axis);stroke-width:1px;stroke-dasharray:14 3 2 3;vector-effect:non-scaling-stroke}
+svg .ext{stroke:var(--dim);stroke-width:.8px;vector-effect:non-scaling-stroke}
+svg .dim{stroke:var(--dim);stroke-width:1px;vector-effect:non-scaling-stroke}
+svg .arr{fill:var(--dim)}
+svg .dtx{fill:var(--dim);font-family:var(--mono);font-weight:500;paint-order:stroke;stroke:var(--cad);stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+svg .co{fill:var(--edge)}
+svg .cotx{fill:var(--cotx);font-family:var(--mono);font-weight:700;text-anchor:middle}
+svg .tubeO{fill:none;stroke:var(--edge);stroke-linejoin:round;stroke-linecap:butt}
+svg .tubeI{fill:none;stroke:var(--steel);stroke-linejoin:round;stroke-linecap:butt}
+svg .hid{fill:none;stroke:var(--hid);stroke-width:1.2px;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+svg .inner{fill:none;stroke:var(--blue2);stroke-width:1px;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.cv{position:relative}
+#hot{position:absolute;inset:0;pointer-events:none}
+.hc,.hz,.hb{position:absolute;pointer-events:auto;padding:0;cursor:pointer;font-family:var(--mono)}
+.hc.chk{width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--blue2);background:var(--card);color:var(--ink);font-size:13px;font-weight:700}
+.hc.chk[aria-checked="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.hc.chk.slot{border-style:dashed;opacity:.8}
+.hc.thr{height:24px;padding:0 8px;border-radius:12px;transform:translate(-50%,-50%);border:1px solid var(--rule);background:var(--card);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
+.hc.thr.cu{border-color:var(--accent);color:var(--accentT)}
+.hz{border:0;border-bottom:2px dashed var(--accent);background:transparent;transform:translate(-50%,-50%);opacity:.9}
+.hz:hover,.hz:focus-visible,.hz.on{background:rgba(255,154,31,.22)}
+.hz.v{border-bottom:0;border-left:2px dashed var(--accent)}
+.hb{left:8px;top:8px;height:34px;padding:0 12px;border:1px solid var(--blue2);border-radius:3px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600}
+.hb:hover{background:var(--paper)}
+.hc:focus-visible,.hz:focus-visible,.hb:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.pop{position:absolute;z-index:4;width:236px;background:var(--card);border:1px solid var(--blue2);border-radius:3px;padding:10px 12px;box-shadow:0 8px 22px var(--shade)}
+.pop[hidden]{display:none}
+.pop h4{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.25}
+.pop small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:6px}
+.pop .step{justify-content:center}
+.pop .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pop .row button,.pop .po{border:1px solid var(--rule);background:var(--paper);border-radius:2px;padding:7px 10px;cursor:pointer;font-size:13px}
+.pop .po[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pop .pos{display:flex;flex-wrap:wrap;gap:6px}
+.hintbar{margin:0;padding:6px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--rule)}
+@media (max-width:860px){
+  .sheet .hintbar{display:none}
+  .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .main{grid-template-columns:minmax(0,1fr);padding:12px 12px 120px}
+  .sheet{position:sticky;top:0;z-index:6;border-radius:0 0 3px 3px;box-shadow:0 6px 16px var(--shade)}
+  .sheet .legend,.sheet .cap{display:none}
+  .m-only{display:block}
+  .top{padding:9px 12px} .top b{border-right:0;padding-right:0} .top span{display:none} .tabs{padding:0 8px}
+  .bar{padding-left:12px;padding-right:12px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><b>OVEN</b><span>Hardline Inox · конструктор</span><a id="phone" href="tel:+998941331040">+998 (94) 133-10-40</a><div class="ctl" role="group" aria-label="Настройки интерфейса"><button type="button" id="langBtn" class="tb" aria-label="Язык интерфейса">RU</button><button type="button" id="themeBtn" class="tb" aria-label="Тема: дневная или ночная"></button></div></header>
+<nav class="tabs" id="tabs" aria-label="Изделие"></nav>
+<main class="main">
+  <section class="sheet" aria-label="Чертёж">
+    <div class="cv" id="cv">
+    <svg id="dw" viewBox="0 0 900 620" role="img" aria-label="Чертёж изделия с размерами">
+      <defs>
+        <pattern id="thr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" style="fill:var(--steel2)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--blue2)" stroke-width="1.6"/>
+        </pattern>
+      </defs>
+      <g id="scene"></g>
+    </svg>
+    <div id="hot"></div>
+    <div id="pop" class="pop" role="dialog" aria-label="Изменить значение" hidden></div>
+    </div>
+    <p class="hintbar" id="hintbar" hidden>Нажмите на размер, резьбу или кружок контура прямо на чертеже, чтобы изменить.</p>
+    <div class="legend" id="legend"></div>
+    <div class="cap"><span>Размеры в мм. Чертёж ориентировочный: точные размеры подтверждает менеджер.</span><span>Артикул: <code id="art"></code></span></div>
+  </section>
+  <section class="panel">
+    <div id="params" class="panel"></div>
+    <div class="sum" id="sum"></div>
+  </section>
+</main>
+<div class="bar">
+  <div class="qty"><button class="qb" id="qm" aria-label="Меньше">−</button><output id="qv">1 шт.</output><button class="qb" id="qp" aria-label="Больше">+</button></div>
+  <button class="go" id="go">Оформить заявку</button>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box"><h2 id="mt" style="margin:0">Заявка готова</h2>
+    <p class="note">Откройте конструктор из Telegram-бота, и заявка уйдёт менеджеру сама. Здесь её можно скопировать и отправить вручную.</p>
+    <pre id="mtext" data-nolang></pre>
+    <div class="row"><button id="mcopy" class="pri">Скопировать</button><button id="mclose">Закрыть</button></div></div>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================================
+   КАТАЛОГ: ВСЁ, ЧТО МЕНЯЕТСЯ ЧАЩЕ ВСЕГО, ЛЕЖИТ ЗДЕСЬ. Код ниже только читает эту таблицу.
+   • Новый размер или модель из коллекции: добавить число в нужный список.
+   • Убрать позицию из коллекции: убрать число из списка std (или из списка размеров).
+   • Другая высота «стандарт», другой профиль, другая сталь по умолчанию: поменять число.
+   После правки запустите tests/run_tests.py и загрузите index.html на GitHub.
+   ========================================================================================== */
+const CATALOG = {
+  order: ['gs','col','vs','tow','zm','kat','duga','stakan'],                 // порядок вкладок
+  title: {gs:'Гидрострелка',col:'Гидроколлектор',vs:'Вертикальная стрелка-коллектор',tow:'Полотенцесушитель',zm:'Змеевик',kat:'Колба (катёл) для электронагрева',duga:'Поручень (Duga)',stakan:'Стакан'},
+  material: {304:'Нержавеющая сталь AISI 304', 201:'Нержавеющая сталь AISI 201'},
+  // резьбы: наружный диаметр трубы по DN (мм) и обозначение резьбы
+  OD:  {15:21.3, 20:26.9, 25:33.7, 32:42.4, 40:48.3, 50:60.3},
+  THR: {15:'G ½″', 20:'G ¾″', 25:'G 1″', 32:'G 1¼″', 40:'G 1½″', 50:'G 2″'},
+  thrCircuit: [15,20,25,32,40],           // какие резьбы можно выбрать на контурах
+  thrBoiler:  [25,32,40,50],              // какие резьбы можно выбрать на патрубках котла
+  gs: { sizes:{round:[76,89,102,114,127,159], sq:[60,80,100,120]},            // размеры корпуса, мм
+        dnBySize:{76:[25,32],89:[25,32],102:[32,40],114:[32,40],127:[32,40],159:[32]},  // допустимые DN круглого корпуса
+        dnSquare:[25,32,40],
+        std:['round-76-25','round-76-32','round-89-25','round-89-32'],        // из коллекции: форма-размер-DN
+        heights:[400,500,600,700], stdH:500,
+        opts:[['br','Кронштейны'],['va','Воздухоотводчик'],['sl','Сливной кран'],['gi','Гильза под датчик']] },
+  col:{ sizes:{round:[76,89,102,114,127,159], sq:[60,80,100,120]},
+        profiles:[60,80], stdProfile:60,
+        stdContours:[2,6],                 // из коллекции: от и до контуров (по каталогу 2–6, 7–9 на заказ)
+        stdSide:[25],                      // из коллекции: допустимые резьбы бокового контура (кроме «нет»)
+        opts:[['br','Кронштейны'],['va','Воздухоотводчик'],['sl','Сливной кран'],['sep','Встроенный сепаратор']] },
+  vs: { sizes:[76,89,102], stdSize:76, stdBoilerThr:32, stdCircuitThr:25, contours:[1,2,3] },
+  tow:{ forms:{std:'Стандарт',stdp:'Стандарт профиль',str:'Прямой',strp:'Прямой профиль',arc:'Дугообразный'},
+        widths:[50,60,70,80,100],          // см, по каталогу
+        heights:[600,800,1000,1200], stdH:800, materials:[304,201] },
+  zm: { sizes:[40,50,60], materials:[304,201] },
+  kat:{ types:{k1:'Прямоугольный',k2:'Прямоугольный + расширительный бачок',k3:'Прямоугольный, 2 нижних патрубка',k4:'Прямоугольный, 3 нижних патрубка',k5:'Цилиндрический'},
+        materials:[304,201] },
+  duga:{ sizes:[80,90,100,110,120], materials:[201,304], stdMaterial:201 },     // см (A×A)
+  stakan:{ heights:[100,130,200], materials:[201,304], stdMaterial:201 }
+};
+
+/* ============ НАСТРОЙКИ РАЗМЕРОВ (мм). Всё, что помечено «?», нужно уточнить по вашему изделию ============ */
+const CFG = {
+  phone: "+998 (94) 133-10-40",
+  gs:  { portLen: 70, ports: 0.25 },                 // ? длина патрубка, положение осей (доля высоты)
+  // Размеры по схеме GIDRUSS (видео): L = 30 + 60 + первый + шаг·(2m−1) + последний. Помечено «?» — уточнить по вашему изделию
+  col: { circLen:48, circOD:33.7, boilerOD:42.4,
+         def:{ pitch:125, cgap:125, first:80, endBy:{60:60,80:70}, gap:125, bport:125, bportSep:90, stub:30, bw:60, ovh:85 },   // ?
+         lim:{ pitch:[50,300], cgap:[50,300], first:[50,300], end:[40,200], gap:[100,250], bport:[60,200], stub:[20,100], bw:[40,170], bh:[150,500] } },
+  vs:  { H:600, portLen:60, step:90 },               // ? высота корпуса, шаг патрубков
+  tow: { d:25, stdH:CATALOG.tow.stdH, perRung:100 },              // ? диаметр трубы, стандартная высота
+  zm:  { d:25, ratio:0.8 },                          // ? диаметр трубы, отношение ширины к высоте
+  kat: { W:90, std:350, long:420, short:280, port:48 }, // ? габариты колбы
+  duga:{ d:32, flange:70 },                          // ? диаметр трубы и фланца
+  stakan:{ sq:80, rd:76, neckW:30, neckH:22 }
+};
+// Расчёт мощности: Q[кВт] = k·G[м³/ч]·ΔT, где k = ρ·c/3600 (вода 1,163). Скорости и стенка трубы: ориентиры, уточняются инженером (?)
+CFG.calc = { wall:2, vPort:[0.8,1.0,1.2,1.5], vBodyGS:0.2, vBodyCol:0.7,
+             fluids:{ water:{n:'Вода',k:1.163}, glycol:{n:'Антифриз ≈40%',k:1.05} } };
+const OD = CATALOG.OD;
+const THR = CATALOG.THR;
+const THR_LIST=CATALOG.thrCircuit, THR_BOILER=CATALOG.thrBoiler;
+const colCt=(p,i)=>(p.cm&&OD[p.cm[i]])?p.cm[i]:p.ct;
+const thrSet=(p,arr)=>{const u=[...new Set(arr.map((v,i)=>v?colCt(p,i):0).filter(Boolean))];return u.map(d=>THR[d]).join(' / ')};
+const M = CATALOG.material;
+const GS_STD = CATALOG.gs.std;
+const GS_DN = CATALOG.gs.dnBySize;
+const GS_SIZES = CATALOG.gs.sizes;
+const COL_SIZES = CATALOG.col.sizes;
+const TOW_FORMS = CATALOG.tow.forms;
+const KAT_TYPES = CATALOG.kat.types;
+const GS_OPTS = CATALOG.gs.opts;
+const COL_OPTS = CATALOG.col.opts;
+
+/* ============ СОСТОЯНИЕ ============ */
+const APP_VERSION='5.2'; // менять при каждой выкладке; записывается в CHANGELOG.md
+const ST = {
+  fam:'gs', qty:1,
+  gs:{form:'round',size:89,dn:32,thread:'g',H:CATALOG.gs.stdH,opts:[],dim:{}},
+  col:{dn:[1,1,1,1,0,0,0,0],up:[0,0,0,0,0,0,0,0],side:0,boiler:'left',prof:60,form:'sq',size:60,bt:32,ct:25,cm:{},opts:[],dim:{},pr:{},cg:{}},
+  calc:{dT:20,fluid:'water',v:1.0,need:0,loads:{}},
+  vs:{size:76,n:2,bt:32,ct:25,dim:{}},
+  tow:{form:'std',w:60,h:CATALOG.tow.stdH,mat:'304',dim:{}},
+  zm:{size:50,mat:'304',dim:{}},
+  kat:{type:'k1',mat:'304',len:'long',dim:{}},
+  duga:{size:100,mat:'201',dim:{}},
+  stakan:{form:'sq',h:130,mat:'201',dim:{}}
+};
+const TITLE = CATALOG.title;
+const ORDER = CATALOG.order;
+
+/* ============ ПАРАМЕТРЫ ДЛЯ ПАНЕЛИ ============ */
+const o = (v,l)=>({v,l});
+const matOpts=a=>a.map(m=>o(String(m),'AISI '+m));
+function params(f,p){
+  switch(f){
+  case 'gs': return [
+    {k:'form',t:'Форма корпуса',o:[o('round','Круглый'),o('sq','Квадратный')]},
+    {k:'size',t:'Размер корпуса, мм',o:GS_SIZES[p.form].map(s=>o(s,(p.form==='round'?'Ø':'')+s))},
+    {k:'dn',t:'Диаметр патрубков',o:(p.form==='round'?GS_DN[p.size]||[32]:CATALOG.gs.dnSquare).map(d=>o(d,'DN'+d+' · '+THR[d]))},
+    {k:'thread',t:'Соединение',o:[o('g','Резьба'),o('w','Под приварку')]},
+    {k:'H',t:'Высота корпуса, мм',o:CATALOG.gs.heights.map(h=>o(h,String(h)))},
+    {k:'opts',t:'Комплектация',m:GS_OPTS},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'col': return [
+    {k:'bt',t:'Резьба патрубков котла',o:THR_BOILER.map(d=>o(d,THR[d]))},
+    {k:'ct',t:'Резьба контуров (для всех)',o:THR_LIST.map(d=>o(d,THR[d])),note:'Контуры включаются кружками на чертеже: ряд над коллектором — выход вверх, ряд под ним — выход вниз. Резьбу отдельного контура выберите там же, нажав на её значение.'},
+    {k:'side',t:'Боковой контур (с торца)',o:[o(0,'Нет')].concat(THR_LIST.map(d=>o(d,THR[d])))},
+    {k:'form',t:'Форма корпуса гидрострелки («стакан»)',o:[o('sq','Квадратный'),o('rd','Круглый')]},
+    {k:'size',t:'Размер корпуса гидрострелки («стакан»), мм',o:COL_SIZES[p.form==='rd'?'round':'sq'].map(s=>o(s,(p.form==='rd'?'Ø':'')+s))},
+    {k:'prof',t:'Профиль коллектора, мм',o:CATALOG.col.profiles.map(v=>o(v,v+'×'+v))},
+    {k:'opts',t:'Комплектация',m:COL_OPTS},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'vs': return [
+    {k:'size',t:'Диаметр корпуса, мм',o:CATALOG.vs.sizes.map(s=>o(s,'Ø'+s))},
+    {k:'n',t:'Количество контуров',o:CATALOG.vs.contours.map(n=>o(n,String(n)))},
+    {k:'bt',t:'Резьба патрубков котла',o:THR_BOILER.map(d=>o(d,THR[d]))},
+    {k:'ct',t:'Резьба патрубков контуров',o:THR_LIST.map(d=>o(d,THR[d]))},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'tow': return [
+    {k:'form',t:'Модель',o:Object.entries(TOW_FORMS).map(([v,l])=>o(v,l))},
+    {k:'w',t:'Размер по каталогу, см',o:CATALOG.tow.widths.map(w=>o(w,String(w)))},
+    {k:'h',t:'Высота, мм',o:CATALOG.tow.heights.map(h=>o(h,String(h)))},
+    {k:'mat',t:'Материал',o:matOpts(CATALOG.tow.materials)},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'zm': return [
+    {k:'size',t:'Размер, см',o:CATALOG.zm.sizes.map(s=>o(s,String(s)))},
+    {k:'mat',t:'Материал',o:matOpts(CATALOG.zm.materials)},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'kat': {
+    const a=[{k:'type',t:'Исполнение',o:Object.entries(KAT_TYPES).map(([v,l])=>o(v,l))},
+             {k:'mat',t:'Материал',o:matOpts(CATALOG.kat.materials)}];
+    if(p.mat==='201') a.push({k:'len',t:'Длина колбы',o:[o('long','Длинная'),o('short','Короткая')]});
+    a.push({k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true});
+    return a;}
+  case 'duga': return [
+    {k:'size',t:'Размер, см',o:CATALOG.duga.sizes.map(s=>o(s,s+'×'+s))},
+    {k:'mat',t:'Материал',o:matOpts(CATALOG.duga.materials)},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  case 'stakan': return [
+    {k:'form',t:'Форма',o:[o('sq','Квадратный 8×8 см'),o('rd','Круглый Ø76 мм')]},
+    {k:'h',t:'Высота, мм',o:CATALOG.stakan.heights.map(h=>o(h,String(h)))},
+    {k:'mat',t:'Материал',o:matOpts(CATALOG.stakan.materials)},
+    {k:'dim',t:'Размеры, мм (можно изменить по запросу заказчика)',num:true}];
+  }
+}
+
+/* ============ КОЛЛЕКЦИЯ, АРТИКУЛ, ОПИСАНИЕ ============ */
+function isStd(f,p){
+  if(f!=='col'&&fdChanged(f,p).length) return false;
+  if(f==='gs') return GS_STD.includes(p.form+'-'+p.size+'-'+p.dn) && p.thread==='g' && p.H===CATALOG.gs.stdH;
+  if(f==='col'){const d=colDim(p),df=colDef(p);const n=colCnt(p),tot=n.d+n.u+n.s;return p.prof===CATALOG.col.stdProfile && tot>=CATALOG.col.stdContours[0] && tot<=CATALOG.col.stdContours[1] && colPos(p)<=CATALOG.col.stdContours[1] && (!p.side||CATALOG.col.stdSide.includes(p.side)) && colChanged(p).length===0;/* каталог OVEN: коллекция — 2–6 контуров, 7–9 на заказ */}
+  if(f==='vs') return p.size===CATALOG.vs.stdSize&&p.bt===CATALOG.vs.stdBoilerThr&&p.ct===CATALOG.vs.stdCircuitThr;
+  if(f==='tow') return p.h===CATALOG.tow.stdH;
+  if(f==='zm'||f==='kat') return true;
+  return p.mat===String(CATALOG[f].stdMaterial);
+}
+const optNames = (p,t)=>{const n=t.filter(([k])=>p.opts.includes(k)).map(x=>x[1]);return n.length?n.join(', '):'базовая'};
+function article(f,p){
+  const x=(f!=='col'&&(fdChanged(f,p).length||(f==='vs'&&(p.bt!==32||p.ct!==25))))?'-X':'';
+  const op=(p.opts||[]).slice().sort().map(x=>x.toUpperCase()).join('');
+  switch(f){
+  case 'gs': return `OVEN-GS-${p.form==='round'?'R':'S'}${p.size}-${p.dn}${p.thread==='w'?'-W':''}${p.H!==CATALOG.gs.stdH?'-H'+p.H:''}${x}${op?'-'+op:''}`;
+  case 'col': {const n=colCnt(p),ch=colChanged(p).length;
+    return `OVEN-KL-${n.d+n.u+n.s}${n.d?'D':''}${n.u?'U':''}${n.s?'S':''}${p.boiler==='left'?'L':'R'}-${p.prof}${ch?'-X':''}${op?'-'+op:''}`;}
+  case 'vs': return `OVEN-VS-${p.size}-${p.n}${x}`;
+  case 'tow': return `OVEN-PS-${p.form.toUpperCase()}-${p.w}-${p.h}-${p.mat}${x}`;
+  case 'zm': return `OVEN-ZM-${p.size}-${p.mat}${x}`;
+  case 'kat': return `OVEN-KT-${p.type.toUpperCase()}-${p.mat}${p.mat==='201'?'-'+p.len[0].toUpperCase():''}${x}`;
+  case 'duga': return `OVEN-DG-${p.size}-${p.mat}${x}`;
+  case 'stakan': return `OVEN-ST-${p.form.toUpperCase()}-${p.h}-${p.mat}${x}`;
+  }
+}
+function lines(f,p){
+  switch(f){
+  case 'gs': return [M[304],`Корпус: ${p.form==='round'?'круглый Ø':'квадратный '}${p.size} мм, высота ${p.H} мм`,`Патрубки: DN${p.dn}, ${p.thread==='g'?THR[p.dn]:'под приварку'}`,`Комплектация: ${optNames(p,GS_OPTS)}`].concat(fdLines('gs',p),calcLines('gs',p));
+  case 'col': {
+    const G=colGeom(p),D=G.d,n=colCnt(p),ch=colChanged(p);
+    const idx=a=>a.map((v,i)=>v?i+1:0).filter(Boolean).join(', ')||'нет';
+    const out=[M[304],`Контуров всего: ${n.d+n.u+n.s}, резьба контуров ${THR[p.ct]}, котёл ${THR[p.bt]}, ${p.boiler==='left'?'слева':'справа'}`,
+      `Нижние контуры (вниз): ${idx(p.dn)}`,`Верхние контуры (вверх): ${idx(p.up)}`,
+      `Боковой контур: ${p.side?THR[p.side]:'нет'}`,
+      `Профиль: ${p.prof}×${p.prof} мм, длина L=${G.L} мм`,
+      `Размеры, мм: подача–обратка ${D.pitch}, между контурами ${D.cgap}, отступы ${D.first} и ${D.end}, межосевое ${D.gap}`,
+      `Корпус (стакан): ${p.form==='rd'?'круглый Ø'+D.bw:'квадратный '+D.bw+'×'+D.bw} мм, высота ${G.bh} мм; патрубки котла: длина ${D.stub}, расстояние ${D.bport}`,
+      `Комплектация: ${optNames(p,COL_OPTS)}`];
+    const ks=a=>Object.keys(p[a]||{}).map(Number).sort((x,y)=>x-y);
+    const cmk=Object.keys(p.cm||{}).map(Number).sort((x,y)=>x-y);
+    if(cmk.length)out.push('Резьба отдельных контуров: '+cmk.map(i=>`№${i+1}=${THR[p.cm[i]]}`).join(', '));
+    if(ks('pr').length)out.push('Подача–обратка по контурам, мм: '+ks('pr').map(i=>`№${i+1}=${p.pr[i]}`).join(', '));
+    if(ks('cg').length)out.push('Между контурами, мм: '+ks('cg').map(i=>`${i+1}–${i+2}=${p.cg[i]}`).join(', '));
+    if(ch.length) out.push('Размеры изменены заказчиком: '+ch.map(k=>COL_DIM_NAME[k]).join(', '));
+    return out.concat(calcLines('col',p));}
+  case 'vs': return [M[304],`Диаметр корпуса: Ø${p.size} мм`,`Контуров: ${p.n}`,`Резьба: котёл ${THR[p.bt]}, контуры ${THR[p.ct]}`].concat(fdLines('vs',p),calcLines('vs',p));
+  case 'tow': return [M[p.mat],`Модель: ${TOW_FORMS[p.form]}`,`Размер: ${p.w} см, высота ${p.h} мм`].concat(fdLines('tow',p));
+  case 'zm': return [M[p.mat],`Размер: ${p.size} см`].concat(fdLines('zm',p));
+  case 'kat': return [M[p.mat],`Исполнение: ${KAT_TYPES[p.type]}`].concat(p.mat==='201'?[`Длина: ${p.len==='long'?'длинная':'короткая'}`]:[]).concat(fdLines('kat',p));
+  case 'duga': return [M[p.mat],`Размер: ${p.size}×${p.size} см`].concat(fdLines('duga',p));
+  case 'stakan': return [M[p.mat],`Форма: ${p.form==='sq'?'квадратный 8×8 см':'круглый Ø76 мм'}`,`Высота: ${p.h} мм`].concat(fdLines('stakan',p));
+  }
+}
+/* --- размеры по заказу для остальных изделий --- */
+const FD={
+ gs:[{k:'S',l:'Диаметр (ширина) корпуса',d:p=>p.size,lim:()=>[40,400]},
+     {k:'H',l:'Высота корпуса',d:p=>p.H,lim:()=>[200,2000]},
+     {k:'pl',l:'Длина патрубков',d:()=>CFG.gs.portLen,lim:()=>[30,200]},
+     {k:'pd',l:'Расстояние между патрубками',d:(p,g)=>Math.round(g('H')*(1-2*CFG.gs.ports)),lim:(p,g)=>[40,g('H')-40]},
+     {k:'top',l:'От верха корпуса до верхнего патрубка',d:(p,g)=>Math.round(g('H')*CFG.gs.ports),lim:(p,g)=>[20,g('H')-g('pd')-20]}],
+ vs:[{k:'D',l:'Диаметр корпуса',d:p=>p.size,lim:()=>[40,300]},
+     {k:'H',l:'Высота корпуса',d:()=>CFG.vs.H,lim:()=>[200,2000]},
+     {k:'pl',l:'Длина патрубков',d:()=>CFG.vs.portLen,lim:()=>[30,200]},
+     {k:'st',l:'Шаг между патрубками контуров',d:()=>CFG.vs.step,lim:(p,g)=>[40,Math.min(200,Math.floor((g('H')-40)/(2*p.n-1)))]}],
+ tow:[{k:'W',l:'Ширина (между осями стоек)',d:p=>p.w*10,lim:()=>[200,2000]},
+      {k:'H',l:'Высота',d:p=>p.h,lim:()=>[300,2500]},
+      {k:'d',l:'Диаметр трубы',d:()=>CFG.tow.d,lim:()=>[15,60]},
+      {k:'nr',l:'Количество перекладин',d:(p,g)=>Math.max(3,Math.round(g('H')/CFG.tow.perRung)),lim:()=>[3,14]}],
+ zm:[{k:'H',l:'Высота',d:p=>p.size*10,lim:()=>[300,1500]},
+     {k:'W',l:'Ширина',d:(p,g)=>Math.round(g('H')*CFG.zm.ratio),lim:()=>[200,1500]},
+     {k:'d',l:'Диаметр трубы',d:()=>CFG.zm.d,lim:()=>[15,60]}],
+ kat:[{k:'W',l:'Диаметр (ширина) колбы',d:()=>CFG.kat.W,lim:()=>[60,400]},
+      {k:'H',l:'Высота колбы',d:p=>p.mat==='304'?CFG.kat.std:(p.len==='long'?CFG.kat.long:CFG.kat.short),lim:()=>[150,1000]},
+      {k:'port',l:'Длина патрубков',d:()=>CFG.kat.port,lim:()=>[20,150]}],
+ duga:[{k:'A',l:'Длина по стене',d:p=>p.size*10,lim:()=>[200,1500]},
+       {k:'B',l:'Длина по вертикали',d:(p,g)=>g('A'),lim:()=>[200,1500]},
+       {k:'d',l:'Диаметр трубы',d:()=>CFG.duga.d,lim:()=>[20,60]},
+       {k:'fl',l:'Диаметр фланца',d:()=>CFG.duga.flange,lim:()=>[40,150]},
+       {k:'r',l:'Радиус изгиба',d:(p,g)=>Math.round(Math.min(60,g('A')*0.12)),lim:(p,g)=>[15,Math.floor(Math.min(g('A'),g('B'))/2)]}],
+ stakan:[{k:'W',l:'Диаметр (ширина) стакана',d:p=>p.form==='sq'?CFG.stakan.sq:CFG.stakan.rd,lim:()=>[40,300]},
+         {k:'H',l:'Высота стакана',d:p=>p.h,lim:()=>[50,500]},
+         {k:'neckW',l:'Ширина горловины',d:()=>CFG.stakan.neckW,lim:(p,g)=>[15,Math.min(100,g('W')-10)]},
+         {k:'neckH',l:'Высота горловины',d:()=>CFG.stakan.neckH,lim:()=>[10,80]}]
+};
+function fdHot(f,p,spec){
+  const ge=dg(f,p),out=[];
+  for(const s of spec){
+    const it=FD[f].find(x=>x.k===s.k),[lo,hi0]=it.lim(p,ge);
+    out.push(Object.assign({k:'f-'+s.k,label:s.label||it.l,shown:ge(s.k),def:fdDef(f,p,s.k),lim:[lo,Math.max(lo,hi0)],
+      set:v=>{p.dim[s.k]=v;update()}},s.box,{type:s.type,step:s.step,text:s.text,dx:s.dx||0,dy:s.dy||0}));
+  }
+  return out;
+}
+const fdOver=(p,k)=>{const o=p.dim&&p.dim[k];return(o==null||isNaN(o))?null:+o};
+const dg=(f,p)=>{const L=FD[f]||[],m={};const g=k=>{if(k in m)return m[k];const it=L.find(x=>x.k===k),o=fdOver(p,k);return m[k]=o==null?it.d(p,g):o};return g};
+const fdDef=(f,p,k)=>{const q=Object.assign({},p,{dim:Object.assign({},p.dim)});delete q.dim[k];return dg(f,q)(k)};
+const fdChanged=(f,p)=>(FD[f]||[]).filter(it=>fdOver(p,it.k)!=null&&fdOver(p,it.k)!==fdDef(f,p,it.k));
+const fdLines=(f,p)=>{const g=dg(f,p),ch=fdChanged(f,p);return ch.length?['Размеры изменены заказчиком, мм: '+ch.map(it=>`${it.l.toLowerCase()} ${g(it.k)}`).join('; ')]:[]};
+/* --- коллектор: размеры по каталогу и изменённые заказчиком --- */
+const COL_DIMS_BODY=[['stub','Длина патрубка котла'],['bw','Ширина корпуса (стакана)'],['bh','Высота корпуса (стакана)'],['bport','Расстояние между патрубками котла']];
+const COL_DIMS_RAIL=[['first','Отступ до первого патрубка'],['pitch','Подача → обратка (для всех контуров)'],['cgap','Между контурами (для всех)'],['end','Отступ до последнего патрубка'],['gap','Межосевое расстояние коллекторов']];
+const COL_DIMS=COL_DIMS_BODY.concat(COL_DIMS_RAIL);
+const COL_DIM_NAME={form:'форма корпуса (круглый)',bt:'резьба патрубков котла',ct:'резьба контуров',cm:'резьба отдельных контуров',stub:'длина патрубка котла',bw:'ширина корпуса',bh:'высота корпуса',bport:'расстояние между патрубками котла',first:'первый отступ',pitch:'подача–обратка',cgap:'расстояние между контурами',end:'последний отступ',gap:'межосевое',pr:'подача–обратка по контурам',cg:'расстояния между контурами'};
+const colDef=p=>{const d=CFG.col.def,bp=p.opts.includes('sep')?d.bportSep:d.bport;return {stub:d.stub,bw:p.size||d.bw,bh:bp+2*d.ovh,bport:bp,first:d.first,pitch:d.pitch,cgap:d.cgap,end:d.endBy[p.prof]||60,gap:d.gap}};
+const colDim=p=>{const d=colDef(p),o=p.dim||{},r={};for(const k in d){const v=o[k];r[k]=(v==null||isNaN(v))?d[k]:v}return r};
+const colChanged=p=>{const d=colDef(p),c=colDim(p),o=Object.keys(d).filter(k=>c[k]!==d[k]);if(p.form==='rd')o.push('form');if(p.bt!==32)o.push('bt');if(p.ct!==25)o.push('ct');if(Object.keys(p.cm||{}).length)o.push('cm');if(Object.keys(p.pr||{}).length)o.push('pr');if(Object.keys(p.cg||{}).length)o.push('cg');return o};
+const colPos=p=>{let m=0;for(let i=0;i<8;i++)if(p.dn[i]||p.up[i])m=i+1;return Math.max(1,m)};
+const colCnt=p=>({d:p.dn.filter(Boolean).length,u:p.up.filter(Boolean).length,s:p.side?1:0});
+function colGeom(p){
+  const c=CFG.col,d=colDim(p),pr=p.prof,m=colPos(p);
+  const pairs=[],gaps=[];
+  for(let i=0;i<8;i++){pairs.push((p.pr&&p.pr[i])||d.pitch);gaps.push((p.cg&&p.cg[i])||d.cgap)}
+  const xb=d.stub+d.bw,xt=[];let x=xb+d.first;                       // xt: центры труб: подача, обратка, подача, ...
+  for(let i=0;i<8;i++){xt.push(x);x+=pairs[i];xt.push(x);x+=gaps[i]}
+  const L=xt[2*m-1]+d.end;
+  const bh=Math.round(Math.max(d.bh,d.gap+pr+20,d.bport+60));         // корпус не может быть ниже коллекторов
+  return {c,d,pr,m,bh,ovh:(bh-d.bport)/2,L,xt,pairs,gaps};
+}
+const colL=p=>colGeom(p).L;
+function colLim(p,k){ // допустимый диапазон (те же правила, что в fixDeps)
+  const lim=CFG.col.lim,kk=(k==='pr')?'pitch':(k==='cg')?'cgap':k,c=colDim(p);
+  const msp=Math.ceil(Math.max(OD[p.ct],...Object.values(p.cm||{}).map(x=>OD[x]),p.side?OD[p.side]:0))+8;
+  let lo=lim[kk][0];
+  if(kk==='pitch'||kk==='cgap')lo=Math.max(lo,msp);
+  if(kk==='bport')lo=Math.max(lo,Math.ceil(OD[p.bt])+12);
+  if(kk==='gap')lo=Math.max(lo,p.prof+30);
+  if(kk==='bh')lo=Math.max(lo,c.bport+60,c.gap+p.prof+20);
+  return [lo,Math.max(lo,lim[kk][1])];
+}
+
+/* --- расчёт мощности: Q = k·G·ΔT; v = G/(3600·A) --- */
+const CALC=CFG.calc;
+const fmt=(v,n=0)=>(Math.round(v*Math.pow(10,n))/Math.pow(10,n)).toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n});
+const Ain=od=>Math.PI/4*Math.pow(od-2*CALC.wall,2);                   // мм², круглое сечение по наружному диаметру
+const kFl=()=>CALC.fluids[ST.calc.fluid].k;
+const kwAt=(v,A)=>v*A*1e-6*3600*kFl()*ST.calc.dT;                      // кВт при скорости v (м/с) в сечении A (мм²)
+const flowOf=kw=>kw/(kFl()*ST.calc.dT);                                // м³/ч
+const velOf=(G,A)=>G/3600/(A*1e-6);                                    // м/с
+const circKeys=p=>{const k=[];p.dn.forEach((v,i)=>v&&k.push(['d'+i,'Н'+(i+1)]));p.up.forEach((v,i)=>v&&k.push(['u'+i,'В'+(i+1)]));if(p.side)k.push(['s','Б']);return k};
+function gsAreas(p){const S=dg('gs',p)('S');return {port:Ain(OD[p.dn]),body:p.form==='round'?Ain(S):Math.pow(S-2*CALC.wall,2)}}
+function calcModel(f,p){
+  const C=ST.calc;let lims;
+  if(f==='gs'){const A=gsAreas(p);lims=[[`Патрубки DN${p.dn}`,kwAt(C.v,A.port),A.port,`v ≤ ${fmt(C.v,1)} м/с`],[`Корпус ${p.form==='round'?'Ø':''}${dg('gs',p)('S')}`,kwAt(CALC.vBodyGS,A.body),A.body,`v ≤ ${fmt(CALC.vBodyGS,1)} м/с`]]}
+  else if(f==='vs'){const ap=Ain(OD[p.bt]),ab=Ain(dg('vs',p)('D'));lims=[['Патрубки котла '+THR[p.bt],kwAt(C.v,ap),ap,`v ≤ ${fmt(C.v,1)} м/с`],[`Корпус Ø${dg('vs',p)('D')}`,kwAt(CALC.vBodyGS,ab),ab,`v ≤ ${fmt(CALC.vBodyGS,1)} м/с`]]}
+  else{const ap=Ain(OD[p.bt]),ab=Math.pow(p.prof-2*CALC.wall,2);lims=[['Патрубки котла '+THR[p.bt],kwAt(C.v,ap),ap,`v ≤ ${fmt(C.v,1)} м/с`],[`Коллектор ${p.prof}×${p.prof}`,kwAt(CALC.vBodyCol,ab),ab,`v ≤ ${fmt(CALC.vBodyCol,1)} м/с`]]}
+  return {lims,max:Math.min(...lims.map(x=>x[1]))};
+}
+function colLoad(p){const L=ST.calc.loads;return circKeys(p).reduce((s,[k])=>s+(+L[k]||0),0)}
+function loadOf(f,p){return f==='col'?colLoad(p):(+ST.calc.need||0)}
+function calcLines(f,p){
+  const q=loadOf(f,p);if(!(q>0))return [];
+  const C=ST.calc,m=calcModel(f,p),out=[];
+  if(f==='col'){const s=circKeys(p).filter(([k])=>+C.loads[k]>0).map(([k,l])=>`${l}=${fmt(+C.loads[k],1)}`).join(', ');if(s)out.push('Нагрузка по контурам, кВт: '+s)}
+  out.push(`Расчёт: нагрузка ${fmt(q,1)} кВт, ΔT ${C.dT} K, ${CALC.fluids[C.fluid].n}; предельная мощность изделия ≈ ${fmt(m.max)} кВт`);
+  if(q>m.max)out.push('ВНИМАНИЕ: нагрузка выше предельной мощности изделия, нужен расчёт инженера');
+  return out;
+}
+
+/* ============ ПРИМИТИВЫ ЧЕРТЕЖА ============ */
+const R=(k,x,y,w,h,c,rx=0)=>({k,t:'rect',a:{x,y,w:Math.max(0,w),h:Math.max(0,h),rx},c});
+const Ln=(k,x1,y1,x2,y2,c)=>({k,t:'line',a:{x1,y1,x2,y2},c});
+const Ci=(k,cx,cy,r,c)=>({k,t:'circle',a:{cx,cy,r},c});
+const Tx=(k,x,y,txt,c,size,rot=0,anchor)=>({k,t:'text',a:{x,y,size},c,txt,rot,anchor});
+const Po=(k,pts,c,w,fill)=>({k,t:'poly',a:{pts,w:w||0},c,fill:!!fill});
+function vbFit(x1,y1,x2,y2){ // поля и пропорции 900:620
+  let w=x2-x1,h=y2-y1; const asp=900/620;
+  if(w/h<asp){const nw=h*asp;x1-=(nw-w)/2;w=nw}else{const nh=w/asp;y1-=(nh-h)/2;h=nh}
+  return [x1,y1,w,h];
+}
+function arrows(k,x1,y1,x2,y2,u){
+  const a=9*u,b=3.2*u,dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux;
+  const mk=(x,y,s)=>[x,y,x+s*ux*a+nx*b,y+s*uy*a+ny*b,x+s*ux*a-nx*b,y+s*uy*a-ny*b];
+  return [Po(k+'a1',mk(x1,y1,1),'arr',0,true),Po(k+'a2',mk(x2,y2,-1),'arr',0,true)];
+}
+function dimH(k,x1,x2,yObj,yDim,txt,u){
+  const s=yDim>yObj?1:-1;
+  return [Ln(k+'e1',x1,yObj+s*4*u,x1,yDim+s*7*u,'ext'),Ln(k+'e2',x2,yObj+s*4*u,x2,yDim+s*7*u,'ext'),Ln(k+'l',x1,yDim,x2,yDim,'dim'),
+    ...arrows(k,x1,yDim,x2,yDim,u),Tx(k+'t',(x1+x2)/2,yDim-6*u,txt,'dtx',13*u)];
+}
+function dimV(k,y1,y2,xObj,xDim,txt,u){
+  const s=xDim>xObj?1:-1;
+  return [Ln(k+'e1',xObj+s*4*u,y1,xDim+s*7*u,y1,'ext'),Ln(k+'e2',xObj+s*4*u,y2,xDim+s*7*u,y2,'ext'),Ln(k+'l',xDim,y1,xDim,y2,'dim'),
+    ...arrows(k,xDim,y1,xDim,y2,u),Tx(k+'t',xDim-6*u,(y1+y2)/2,txt,'dtx',13*u,-90)];
+}
+function dimZero(k,x,y,u){
+  return [Ln(k+'e1',x,y,x,y,'ext'),Ln(k+'e2',x,y,x,y,'ext'),Ln(k+'l',x,y,x,y,'dim'),Po(k+'a1',[x,y,x,y,x,y],'arr',0,true),Po(k+'a2',[x,y,x,y,x,y],'arr',0,true),Tx(k+'t',x,y,'','dtx',13*u)];
+}
+function callout(k,x,y,txt,u,col){
+  return [Ci(k+'c',x,y,txt===''?0:11*u,col||'co'),Tx(k+'x',x,y+4.4*u,txt,'cotx',12.5*u)];
+}
+function mirror(prims,X){
+  return prims.map(p=>{
+    const q=JSON.parse(JSON.stringify(p));
+    if(q.t==='rect') q.a.x=X-q.a.x-q.a.w;
+    else if(q.t==='line'){q.a.x1=X-q.a.x1;q.a.x2=X-q.a.x2}
+    else if(q.t==='circle') q.a.cx=X-q.a.cx;
+    else if(q.t==='text') q.a.x=X-q.a.x;
+    else if(q.t==='poly') q.a.pts=q.a.pts.map((v,i)=>i%2===0?X-v:v);
+    return q;
+  });
+}
+const thrZone=(k,x,y,w,h,on)=>R(k,x,y,on?w:0,h,'thr');
+
+/* ============ СЦЕНЫ ============ */
+let VW=900; // эффективная ширина чертежа в px: подписи остаются читаемыми на телефоне
+const setVW=()=>{VW=Math.min(900,Math.max(430,document.getElementById('dw').getBoundingClientRect().width||900))};
+function sceneGS(p){
+  const g=dg('gs',p),S=g('S'),H=g('H'),od=OD[p.dn],pl=g('pl'),y1=g('top'),y2=y1+g('pd');
+  const w=S+2*pl+330,h=H+210,u=Math.max(w/VW,h/(VW*620/900));
+  const P=[];
+  if(p.opts.includes('br')){
+    for(const sd of[-1,1])for(const[i,yy]of[[0,H*0.5-46],[1,H*0.5+30]])
+      P.push(R(`br${sd}${i}`,sd<0?-S/2-34:S/2,yy,34,16,'steelL',2));
+  }else for(const sd of[-1,1])for(const i of[0,1])P.push(R(`br${sd}${i}`,sd<0?-S/2:S/2,H*0.5,0,16,'steelL'));
+  const col=['sup','ret'];
+  for(const sd of[-1,1])[y1,y2].forEach((yc,i)=>{
+    const x=sd<0?-S/2-pl:S/2-2, tip=sd<0?-S/2-pl:S/2+pl-24;
+    P.push(R(`p${sd}${i}`,x,yc-od/2,pl+2,od,'steel',1));
+    P.push(thrZone(`t${sd}${i}`,tip,yc-od/2,24,od,p.thread==='g'));
+    P.push(R(`b${sd}${i}`,sd<0?-S/2-38:S/2+28,yc-od/2,10,od,col[i]));
+    P.push(Ln(`ax${sd}${i}`,sd<0?-S/2-pl-30*u:S/2+pl+30*u,yc,sd<0?S/2+pl+30*u:-S/2-pl-30*u,yc,'axis'));
+  });
+  const rx=p.form==='round'?Math.min(S*0.45,70):3;
+  P.push(R('body',-S/2,0,S,H,'steel',rx));
+  P.push(R('hl',-S/2+S*0.14,H*0.05,S*0.11,H*0.9,'hl',S*0.05));
+  P.push(R('va',-11,p.opts.includes('va')?-34:0,22,p.opts.includes('va')?36:0,'steel',1));
+  P.push(R('sl',-11,H-2,22,p.opts.includes('sl')?34:0,'steel',1));
+  P.push(Ci('gi',0,H*0.5,p.opts.includes('gi')?13:0,'steelL'));
+  const letters=[['A',-1,0],['B',-1,1],['C',1,0],['D',1,1]];
+  for(const[l,sd,i]of letters){const yc=i?y2:y1;P.push(...callout('co'+l,sd<0?-S/2-pl-30*u:S/2+pl+30*u,yc,l,u,i?'ret':'sup'))}
+  const xl=-S/2-pl-30*u-44*u,xr=S/2+pl+30*u+44*u;
+  P.push(...dimH('dS',-S/2,S/2,H,H+58*u,(p.form==='round'?'Ø':'')+S,u));
+  P.push(...dimV('dH',0,H,-S/2,xl,'H='+H,u));
+  P.push(...dimV('dP',y1,y2,S/2,xr,String(Math.round(y2-y1)),u));
+  P.push(...dimH('dL',-S/2-pl,-S/2,y1-od/2,y1-od/2-48*u,String(pl),u));
+  const xr2=xr+58*u;
+  P.push(...dimV('dT',0,y1,S/2,xr2,String(Math.round(y1)),u));
+  const vb=vbFit(xl-30*u,-70*u,xr2+30*u,H+95*u);
+  const hot=fdHot('gs',p,[
+    {k:'S',type:'hz',box:{x1:-S/2,x2:S/2,y:H+48*u}},
+    {k:'H',type:'vz',box:{x:xl-10*u,y1:0,y2:H}},
+    {k:'pd',type:'vz',box:{x:xr-10*u,y1:y1,y2:y2}},
+    {k:'top',type:'vz',box:{x:xr2-10*u,y1:0,y2:y1}},
+    {k:'pl',type:'hz',box:{x1:-S/2-pl,x2:-S/2,y:y1-od/2-58*u}}]);
+  const leg=[['A','Подача котла','sup'],['B','Обратка котла','ret'],['C','Подача потребителей','sup'],['D','Обратка потребителей','ret']].map(([a,b,c])=>[a,`${b}, DN${p.dn} · ${p.thread==='g'?THR[p.dn]:'под приварку'}`,c]);
+  return {prims:P,vb,u,legend:leg,hot};
+}
+function sceneCOL(p){
+  const G=colGeom(p),{c,d,pr,ovh,bh,m,L,xt}=G,gap=d.gap;
+  const bw=d.bw,x0=d.stub,xb=x0+bw,odb=OD[p.bt],len=c.circLen;
+  let odc=OD[p.ct];
+  const odI=i=>OD[colCt(p,i)];
+  const side=p.side||0,slen=side?len:0,anyD=p.dn.some(Boolean),anyU=p.up.some(Boolean);
+  const yT=-gap/2,yB=gap/2,yTop=yT-pr/2,yBot=yB+pr/2,has=k=>p.opts.includes(k);
+  const u=Math.max((L+slen+330)/VW,(bh+2*len+420)/(VW*620/900));
+  const P=[];
+  // кронштейны (позади всего)
+  [xb+14,L-34].forEach((x,i)=>P.push(R('br'+i,x,has('br')?-bh/2-6:0,has('br')?20:0,has('br')?bh+12:0,'steelL',2)));
+  // коллекторы: верхний — подача, нижний — обратка
+  P.push(R('rT',xb-2,yTop,L-xb+2,pr,'steel',2));
+  P.push(R('rB',xb-2,yBot-pr,L-xb+2,pr,'steel',2));
+  P.push(R('hT',xb+6,yTop+pr*0.16,L-xb-10,pr*0.22,'hl'));
+  P.push(R('hB',xb+6,yBot-pr+pr*0.16,L-xb-10,pr*0.22,'hl'));
+  // корпус гидрострелки
+  P.push(R('body',x0,-bh/2,bw,bh,'steel',p.form==='rd'?Math.min(bw/2,bh/2):10));
+  P.push(R('bhl',x0+bw*0.16,-bh/2+14,bw*0.12,bh-28,'hl',4));
+  P.push(R('sep',has('sep')?x0+bw*0.3:x0+bw/2,has('sep')?-bh/2+30:0,has('sep')?bw*0.4:0,has('sep')?bh-60:0,'inner',6));
+  P.push(R('va',x0+bw/2-11,has('va')?-bh/2-34:-bh/2,22,has('va')?36:0,'steel',1));
+  P.push(R('sl',x0+bw/2-11,bh/2-2,22,has('sl')?34:0,'steel',1));
+  // патрубки котла
+  [['bs',-d.bport/2,'sup'],['br_',d.bport/2,'ret']].forEach(([k,yy,cc])=>{
+    P.push(R(k,0,yy-odb/2,x0+2,odb,'steel',1));
+    const tw=Math.min(18,Math.max(8,x0-12));
+    P.push(R(k+'t',0,yy-odb/2,tw,odb,'thr'));
+    P.push(R(k+'b',tw+1,yy-odb/2,Math.min(8,Math.max(3,x0-tw-4)),odb,cc));
+  });
+  // боковой контур с торца
+  const odS=side?OD[side]:odc;
+  [['ss',yT,'sup'],['sr',yB,'ret']].forEach(([k,yy,cc])=>{
+    P.push(R(k,L-2,yy-odS/2,side?slen+2:0,odS,'steel',1));
+    P.push(R(k+'t',side?L+slen-14:L,yy-odS/2,side?14:0,odS,'thr'));
+    P.push(R(k+'b',side?L+slen-32:L,yy-odS/2,side?8:0,odS,cc));
+  });
+  // патрубок: dir −1 вверх, +1 вниз; yBase — кромка коллектора
+  const stub=(k,x,yBase,dir,on,cc)=>[
+    R(k,x-odc/2,on?(dir<0?yBase-len:yBase):yBase,odc,on?len:0,'steel',1),
+    R(k+'t',x-odc/2,on?(dir<0?yBase-len:yBase+len-14):yBase,odc,on?14:0,'thr'),
+    R(k+'b',x-odc/2,on?(dir<0?yBase-len+18:yBase+len-32):yBase,odc,on?8:0,cc)];
+  // участок трубы между коллекторами и «скрытая» часть внутри коллектора (пунктир)
+  const gapTube=(k,x,on)=>R(k,x-odc/2,yT+pr/2,odc,on?gap-pr:0,'steel');
+  const hidden=(k,x,y0,on)=>R(k,x-odc/2,y0,odc,on?pr:0,'hid');
+  const xs=i=>xt[2*i];                       // труба подачи пары i
+  const xr=i=>xt[2*i+1];                     // труба обратки пары i
+  for(let i=0;i<8;i++){
+    const dn=!!p.dn[i]&&i<m,up=!!p.up[i]&&i<m;odc=odI(i);
+    // подача: сверху стоит прямо на верхнем коллекторе, вниз идёт сквозь нижний
+    P.push(...stub(`sU${i}`,xs(i),yTop,-1,up,'sup'));
+    P.push(gapTube(`sg${i}`,xs(i),dn));
+    P.push(...stub(`sD${i}`,xs(i),yBot,1,dn,'sup'));
+    // обратка: снизу стоит прямо на нижнем коллекторе, вверх идёт сквозь верхний
+    P.push(...stub(`rD${i}`,xr(i),yBot,1,dn,'ret'));
+    P.push(gapTube(`rg${i}`,xr(i),up));
+    P.push(...stub(`rU${i}`,xr(i),yTop,-1,up,'ret'));
+  }
+  for(let i=0;i<8;i++){
+    const dn=!!p.dn[i]&&i<m,up=!!p.up[i]&&i<m;odc=odI(i);
+    P.push(hidden(`hs${i}`,xs(i),yBot-pr,dn));      // подача проходит сквозь нижний коллектор
+    P.push(hidden(`hr${i}`,xr(i),yTop,up));         // обратка проходит сквозь верхний коллектор
+  }
+  P.push(Tx('prof',(xb+L)/2,yT+4.5*u,`профиль ${pr}×${pr}`,'dtx',13*u,0));
+  // выноски контуров
+  for(let i=0;i<8;i++){
+    const dn=!!p.dn[i]&&i<m,up=!!p.up[i]&&i<m,xm=(xs(i)+xr(i))/2;
+  }
+  P.push(...callout('cs',L+slen+30*u,0,side?'Б':'',u));
+  P.push(...callout('coA',-30*u,-d.bport/2,'A',u,'sup'),...callout('coB',-30*u,d.bport/2,'B',u,'ret'));
+
+  // ---- размеры. Цепочка снизу; если нижних контуров нет, а верхние есть — сверху ----
+  const chainBottom=true,sgn=1,tipU=yTop-len,tipD=yBot+len;
+  const yLow=Math.max(tipD,bh/2+(has('sl')?34:0)),yHigh=Math.min(tipU,-bh/2-(has('va')?34:0));
+  const yObj=chainBottom?yLow:yHigh,chainY=yObj+sgn*96*u,totalY=chainY+sgn*50*u,tick=chainY-sgn*11*u;
+  const minx=-170*u,maxx=L+slen+130*u;
+  const miny=Math.min(-bh/2-(has('va')?36:0),tipU-40*u)-40*u;
+  const maxy=totalY+40*u;
+  let vb=vbFit(minx,miny,maxx,maxy);
+  const ppm=VW/vb[2];                                   // пикселей экрана на 1 мм чертежа
+  const lab=(t,mm)=>mm*ppm>=String(t).length*7.4+2?String(t):'';   // подпись скрываем, если она не помещается
+  const chain=[['d30',0,x0,String(d.stub)],['d60',x0,xb,(p.form==='rd'?'Ø':'')+bw],['dF',xb,xb+d.first,String(d.first)]];
+  const nrun=2*m-1,segs=[];for(let j=0;j<nrun;j++)segs.push(xt[j+1]-xt[j]);
+  const uniform=segs.every(v=>v===segs[0]),crowded=uniform&&segs[0]*ppm<String(segs[0]).length*7.4+2;
+  for(let j=0;j<15;j++){
+    if(j<nrun)chain.push([`dp${j}`,xt[j],xt[j+1],crowded?'':lab(segs[j],segs[j]),1]); else chain.push([`dp${j}`,null]);
+  }
+  chain.push(['dE',L-d.end,L,String(d.end)]);
+  for(const it of chain){
+    if(it[1]===null)P.push(...dimZero(it[0],L-d.end,chainY,u));
+    else P.push(...dimH(it[0],it[1],it[2],tick,chainY,it[4]===undefined?lab(it[3],it[2]-it[1]):it[3],u));
+  }
+  // много патрубков на узком экране: одна подпись на весь ряд, например 7×125=875
+  P.push(Tx('dpRun',(xt[0]+xt[nrun])/2,chainY-6*u,crowded?`${nrun}×${segs[0]}=${xt[nrun]-xt[0]}`:'','dtx',13*u));
+  P.push(...dimH('dL',0,L,chainY,totalY,'L='+L,u));
+  // вертикальные направляющие
+  const gTop=tipU-10*u,gEnd=chainY+sgn*7*u;
+  for(let j=0;j<16;j++){
+    const on=j<2*m,x=on?xt[j]:xt[2*m-1];
+    P.push(Ln(`ga${j}`,x,gTop,x,on?gEnd:gTop,'axis'));
+  }
+  [['g0',0,chainBottom?d.bport/2+odb/2:-d.bport/2-odb/2],['g1',x0,chainBottom?bh/2:-bh/2],['g2',xb,chainBottom?bh/2:-bh/2],['g3',L,chainBottom?yBot:yTop]]
+    .forEach(([k,x,y])=>P.push(Ln(k,x,y,x,gEnd,'ext')));
+  // левые размеры: вылет — патрубки котла — вылет, и общая высота корпуса
+  const xo=-44*u;
+  P.push(Ln('xh1',x0-2,-bh/2,-52*u,-bh/2,'ext'),Ln('xh2',x0-2,bh/2,-52*u,bh/2,'ext'));
+  const ovhT=String(Math.round(ovh*10)/10);
+  P.push(...dimV('dO1',-bh/2,-d.bport/2,xo,-56*u,lab(ovhT,ovh),u));
+  P.push(...dimV('dBp',-d.bport/2,d.bport/2,xo,-56*u,lab(d.bport,d.bport),u));
+  P.push(...dimV('dO2',d.bport/2,bh/2,xo,-56*u,lab(ovhT,ovh),u));
+  P.push(...dimV('dBh',-bh/2,bh/2,xo,-112*u,lab(bh,bh),u));
+  // правый размер: межосевое расстояние коллекторов
+  P.push(...dimV('dG',yT,yB,L+slen,L+slen+64*u,lab(gap,gap),u));
+
+  // ---- интерактивные элементы поверх чертежа (HTML): размеры, резьба, галочки контуров, сторона котла ----
+  const df0=colDef(p),HOT=[],lblOf=Object.fromEntries(COL_DIMS);
+  const dimItem=(k,type,box,label,shown,def,key,set,all)=>HOT.push(Object.assign({k,type,label,shown,def,lim:colLim(p,key),set,all},box));
+  const setK=kk=>v=>{p.dim[kk]=v;update()};
+  const hz=(k,x1,x2,y,label,shown,def,key,set,all)=>dimItem(k,'hz',{x1,x2,y},label,shown,def,key,set,all);
+  hz('h-stub',0,x0,chainY-10*u,lblOf.stub,d.stub,df0.stub,'stub',setK('stub'));
+  hz('h-bw',x0,xb,chainY-10*u,lblOf.bw,bw,df0.bw,'bw',setK('bw'));
+  hz('h-first',xb,xb+d.first,chainY-10*u,lblOf.first,d.first,df0.first,'first',setK('first'));
+  for(let j=0;j<nrun;j++){
+    const i=j>>1;
+    if(j%2===0)hz('h-p'+i,xt[j],xt[j+1],chainY-10*u,'Контур '+(i+1)+': подача → обратка',segs[j],df0.pitch,'pr',v=>{p.pr[i]=v;update()},{lbl:'Для всех контуров',fn:v=>{p.dim.pitch=v;p.pr={};update()}});
+    else hz('h-g'+i,xt[j],xt[j+1],chainY-10*u,'Между контурами '+(i+1)+' и '+(i+2),segs[j],df0.cgap,'cg',v=>{p.cg[i]=v;update()},{lbl:'Для всех промежутков',fn:v=>{p.dim.cgap=v;p.cg={};update()}});
+  }
+  hz('h-end',L-d.end,L,chainY-10*u,lblOf.end,d.end,df0.end,'end',setK('end'));
+  const vzI=(k,x,y1,y2,key,label,shown)=>dimItem(k,'vz',{x,y1,y2},label,shown,df0[key],key,setK(key));
+  vzI('v-bport',xo-16*u,-d.bport/2,d.bport/2,'bport',lblOf.bport,d.bport);
+  vzI('v-bh',xo-74*u,-bh/2,bh/2,'bh',lblOf.bh,bh);
+  vzI('v-gap',L+slen+64*u-10*u,yT,yB,'gap',lblOf.gap,gap);
+  // галочки контуров: ряд над верхними патрубками и ряд под нижними
+  const nslot=Math.min(8,m+1);
+  for(let i=0;i<nslot;i++){
+    const xm=(xs(i)+xr(i))/2;
+    for(const [a,y,dy,nm] of [['up',tipU,-46,'Верхний'],['dn',tipD,46,'Нижний']]){
+      HOT.push({k:'c-'+a+i,type:'chk',x:xm,y,dy,text:String(i+1),on:!!p[a][i],slot:i>=m,label:nm+' контур '+(i+1),
+        act:()=>{p[a][i]=p[a][i]?0:1;update()}});
+      if(p[a][i]&&i<m)HOT.push({k:'t-'+a+i,type:'thr',x:xm,y,dy:dy>0?18:-18,text:THR[colCt(p,i)],cu:colCt(p,i)!==p.ct,
+        label:nm+' контур '+(i+1)+': резьба',cur:colCt(p,i),opts:THR_LIST.map(v=>[v,THR[v]]),
+        set:v=>{if(v===p.ct)delete p.cm[i];else p.cm[i]=v;update()}});
+    }
+  }
+  HOT.push({k:'flip',type:'btn',text:'⇄  Котёл '+(p.boiler==='right'?'справа':'слева'),label:'Сменить сторону подключения котла',act:()=>{p.boiler=p.boiler==='right'?'left':'right';update()}});
+
+  let out=P;
+  if(p.boiler==='right'){out=mirror(P,L);vb=[L-(vb[0]+vb[2]),vb[1],vb[2],vb[3]];
+    for(const h of HOT){if(h.x!==undefined)h.x=L-h.x;if(h.x1!==undefined){const a=L-h.x2,b=L-h.x1;h.x1=a;h.x2=b}}}
+  const names=a=>a.map((v,i)=>v?i+1:0).filter(Boolean).join(', ');
+  const leg=[['A','Подача котла, '+THR[p.bt],'sup'],['B','Обратка котла, '+THR[p.bt],'ret']];
+  if(anyD)leg.push(['Н','Нижние контуры, '+thrSet(p,p.dn)+': №'+names(p.dn),'']);
+  if(anyU)leg.push(['В','Верхние контуры, '+thrSet(p,p.up)+': №'+names(p.up),'']);
+  if(side)leg.push(['Б','Боковой контур, '+THR[side],'']);
+  leg.push(['','Труба противоположного коллектора проходит насквозь (пунктир) и выходит рядом с патрубком','']);
+  return {prims:out,vb,u:vb[2]/VW,legend:leg,hot:HOT};
+}
+function sceneVS(p){
+  const g=dg('vs',p),D=g('D'),H=g('H'),pl=g('pl'),st=g('st'),u=Math.max((D+2*pl+330)/VW,(H+200)/(VW*620/900));
+  const P=[],od=OD[p.bt],od2=OD[p.ct];
+  const ys=[];for(let i=0;i<6;i++)ys.push(i<2*p.n?H/2+(i-(2*p.n-1)/2)*st:H/2);
+  for(let i=0;i<6;i++){const on=i<2*p.n,yc=ys[i],cc=i%2?'ret':'sup';
+    P.push(R('rp'+i,D/2-2,on?yc-od2/2:H/2,on?pl+2:0,on?od2:0,'steel',1));
+    P.push(R('rt'+i,D/2+pl-24,on?yc-od2/2:H/2,on?24:0,on?od2:0,'thr'));
+    P.push(R('rb'+i,D/2+26,on?yc-od2/2:H/2,on?10:0,on?od2:0,cc));
+    P.push(...callout('rc'+i,D/2+pl+30*u,yc,on?String(i+1):'',u,cc));
+  }
+  [[H*0.2,'sup'],[H*0.8,'ret']].forEach(([yc,cc],i)=>{
+    P.push(R('lp'+i,-D/2-pl,yc-od/2,pl+2,od,'steel',1));
+    P.push(R('lt'+i,-D/2-pl,yc-od/2,24,od,'thr'));
+    P.push(R('lb'+i,-D/2-38,yc-od/2,10,od,cc));
+    P.push(...callout('lc'+i,-D/2-pl-30*u,yc,i?'B':'A',u,cc));
+  });
+  P.push(R('body',-D/2,0,D,H,'steel',Math.min(D*0.45,50)));
+  P.push(R('hl',-D/2+D*0.14,H*0.04,D*0.11,H*0.92,'hl',D*0.05));
+  P.push(...dimH('dD',-D/2,D/2,H,H+58*u,'Ø'+D,u));
+  P.push(...dimV('dH',0,H,-D/2,-D/2-pl-90*u,'H='+H,u));
+  P.push(...dimV('dS',ys[0],ys[1],D/2,D/2+pl+90*u,String(st),u));
+  P.push(...dimH('dL',D/2,D/2+pl,ys[0]-od2/2,ys[0]-od2/2-48*u,String(pl),u));
+  const vb=vbFit(-D/2-pl-150*u,-80*u,D/2+pl+150*u,H+95*u);
+  const hot=fdHot('vs',p,[
+    {k:'D',type:'hz',box:{x1:-D/2,x2:D/2,y:H+48*u}},
+    {k:'H',type:'vz',box:{x:-D/2-pl-100*u,y1:0,y2:H}},
+    {k:'st',type:'vz',box:{x:D/2+pl+80*u,y1:ys[0],y2:ys[1]}},
+    {k:'pl',type:'hz',box:{x1:D/2,x2:D/2+pl,y:ys[0]-od2/2-58*u}}]);
+  const leg=[['A','Подача котла, '+THR[p.bt],'sup'],['B','Обратка котла, '+THR[p.bt],'ret'],['1…'+2*p.n,'Патрубки контуров, '+THR[p.ct]+' (подача и обратка по очереди)','']];
+  return {prims:P,vb,u,legend:leg,hot};
+}
+function sceneTOW(p){
+  const g=dg('tow',p),W=g('W'),H=g('H'),d=g('d'),sq=p.form==='stdp'||p.form==='strp',arc=p.form==='arc',shelf=p.form==='std'||p.form==='stdp';
+  const u=Math.max((W+330)/VW,(H+230)/(VW*620/900)),P=[],nr=g('nr'),pitch=(H-120)/(nr-1);
+  const rx=sq?1:d/2;
+  P.push(R('sL',-d/2,0,d,H,'steel',rx),R('sR',W-d/2,0,d,H,'steel',rx));
+  for(let i=0;i<14;i++){
+    const on=i<nr,yi=on?60+i*pitch:60,amp=arc&&on?4+i*(34/Math.max(1,nr-1)):0,N=16,pts=[];
+    for(let j=0;j<N;j++){const x=-d/2+(W+d)*j/(N-1);pts.push(x,yi-amp*Math.sin(Math.PI*j/(N-1)))}
+    const wd=on?(sq?d*0.8:d*0.72):0;
+    P.push(Po(`rg${i}o`,pts,'tubeO',wd+3));P.push(Po(`rg${i}`,pts,'tubeI',wd));
+  }
+  P.push(R('shA',shelf?-d*0.5:W/2,shelf?-52:0,shelf?W+d:0,shelf?d*0.7:0,'steelL',3));
+  P.push(R('shB',shelf?-d*0.5:W/2,shelf?-24:0,shelf?W+d:0,shelf?d*0.7:0,'steelL',3));
+  const sy=H-55;
+  P.push(R('pL',-d/2-44,sy-9,44,18,'steel',1),thrZone('tL',-d/2-44,sy-9,18,18,true),R('pR',W+d/2,sy-9,44,18,'steel',1),thrZone('tR',W+d/2+26,sy-9,18,18,true));
+  P.push(...callout('coA',-d/2-44-28*u,sy,'A',u,'sup'),...callout('coB',W+d/2+44+28*u,sy,'B',u,'ret'));
+  const xl=-d/2-44-28*u-50*u,xr=W+d/2+44+28*u+50*u;
+  P.push(...dimH('dW',-d/2,W+d/2,H,H+58*u,String(W+d),u));
+  P.push(...dimV('dH',(shelf?-52:0),H,-d/2,xl,'H='+H,u));
+  P.push(...dimV('dP',60,60+pitch,W+d/2,xr,String(Math.round(pitch)),u));
+  P.push(Tx('dd',W/2,-(shelf?64:20)*u,`Труба ${sq?'□':'Ø'}${d}`,'dtx',13*u));
+  const vb=vbFit(xl-30*u,-(shelf?95:60)*u,xr+30*u,H+95*u);
+  const hot=fdHot('tow',p,[
+    {k:'W',type:'hz',box:{x1:-d/2,x2:W+d/2,y:H+48*u}},
+    {k:'H',type:'vz',box:{x:xl-10*u,y1:(shelf?-52:0),y2:H}},
+    {k:'d',type:'hz',box:{x1:W/2-70*u,x2:W/2+70*u,y:-(shelf?64:20)*u-5*u}},
+    {k:'nr',type:'hn',box:{x:xr,y:H*0.5},text:'перекладин: '+nr,step:1}]);
+  return {prims:P,vb,u,legend:[['A','Подключение левое','sup'],['B','Подключение правое','ret'],['','Размер подключения уточняет менеджер','']],hot};
+}
+function sceneZM(p){
+  const g=dg('zm',p),H=g('H'),W=g('W'),R6=W/6,d=g('d'),u=Math.max((W+300)/VW,(H+220)/(VW*620/900));
+  const seg=(ax,ay,bx,by,n,out)=>{for(let i=0;i<n;i++){const t=i/(n-1);out.push(ax+(bx-ax)*t,ay+(by-ay)*t)}};
+  const arc=(cx,cy,r,a0,a1,n,out)=>{for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(n-1);out.push(cx+r*Math.cos(a),cy+r*Math.sin(a))}};
+  const pts=[];
+  seg(0,H,0,R6,6,pts);arc(R6,R6,R6,Math.PI,2*Math.PI,12,pts);
+  seg(2*R6,R6,2*R6,H-R6,6,pts);arc(3*R6,H-R6,R6,Math.PI,0,12,pts);
+  seg(4*R6,H-R6,4*R6,R6,6,pts);arc(5*R6,R6,R6,Math.PI,2*Math.PI,12,pts);seg(6*R6,R6,6*R6,H,6,pts);
+  const P=[Po('zO',pts,'tubeO',d+3),Po('zI',pts,'tubeI',d)];
+  P.push(...dimH('dW',0,W,H,H+58*u,String(Math.round(W)),u));
+  P.push(...dimV('dH',0,H,0,-90*u,'H='+H,u));
+  P.push(Tx('dd',W/2,-40*u,`Труба Ø${d}`,'dtx',13*u));
+  P.push(...callout('coA',0,H+36*u,'A',u,'sup'),...callout('coB',W,H+36*u,'B',u,'ret'));
+  const vb=vbFit(-150*u,-70*u,W+110*u,H+110*u);
+  const hot=fdHot('zm',p,[
+    {k:'W',type:'hz',box:{x1:0,x2:W,y:H+48*u}},
+    {k:'H',type:'vz',box:{x:-100*u,y1:0,y2:H}},
+    {k:'d',type:'hz',box:{x1:W/2-70*u,x2:W/2+70*u,y:-45*u}}]);
+  return {prims:P,vb,u,legend:[['A','Подключение левое','sup'],['B','Подключение правое','ret'],['','Диаметр трубы и посадочные размеры уточняет менеджер','']],hot};
+}
+function sceneKAT(p){
+  const g=dg('kat',p),c={port:g('port')},cyl=p.type==='k5',W=g('W'),H=g('H');
+  const tank=p.type==='k2',nb=p.type==='k3'?2:p.type==='k4'?3:1,u=Math.max((W+420)/VW,(H+300+(tank?160:0))/(VW*620/900)),od=28,P=[];
+  const top=tank?-170:0;
+  P.push(R('tkR',tank?W/2-12:W/2,tank?-90:0,tank?24:0,tank?92:0,'steel',1));
+  P.push(R('tk',tank?-W*0.38:0,tank?-170:0,tank?W*0.76:0,tank?84:0,'steelL',3));
+  P.push(R('body',0,0,W,H,'steel',cyl?W/2:4));
+  P.push(R('hl',W*0.12,H*0.05,W*0.1,H*0.9,'hl',W*0.04));
+  P.push(Ci('plug',W/2,H*0.2,W*0.12,'steelL'));
+  [[H*0.18,'sup'],[H*0.78,'ret']].forEach(([yc,cc],i)=>{
+    P.push(R('p'+i,-c.port,yc-od/2,c.port+2,od,'steel',1),R('pt'+i,-c.port,yc-od/2,18,od,'thr'),R('pb'+i,-32,yc-od/2,8,od,cc));
+    P.push(...callout('co'+i,-c.port-28*u,yc,i?'B':'A',u,cc));
+  });
+  for(let i=0;i<3;i++){
+    const on=i<nb,xs=W*(nb===1?0.5:(i+0.5)/nb);
+    P.push(R('bs'+i,xs-11,H-2,22,on?32:0,'steel',1),R('bt'+i,xs-11,H+18,22,on?14:0,'thr'));
+  }
+  P.push(...dimH('dW',0,W,H+32,H+32+48*u,(cyl?'Ø':'')+W,u));
+  P.push(...dimV('dH',0,H,0,-c.port-90*u,'H='+H,u));
+P.push(...dimH('dPl',-c.port,0,H*0.78+od/2,H*0.78+od/2+44*u,String(c.port),u));
+  const vb=vbFit(-c.port-140*u,top-50*u,W+120*u,H+32+95*u);
+  const hot=fdHot('kat',p,[
+    {k:'W',type:'hz',box:{x1:0,x2:W,y:H+32+38*u}},
+    {k:'H',type:'vz',box:{x:-c.port-100*u,y1:0,y2:H}},
+    {k:'port',type:'hz',box:{x1:-c.port,x2:0,y:H*0.78+od/2+34*u}}]);
+  return {prims:P,vb,u,legend:[['A','Подключение верхнее','sup'],['B','Подключение нижнее','ret'],['','Нижние патрубки и место под нагреватель по исполнению','']],hot};
+}
+function sceneDUGA(p){
+  const g=dg('duga',p),A=g('A'),B=g('B'),d=g('d'),r=g('r'),fl=g('fl'),u=Math.max((A+330)/VW,(B+260)/(VW*620/900));
+  const pts=[];const seg=(ax,ay,bx,by,n)=>{for(let i=0;i<n;i++){const t=i/(n-1);pts.push(ax+(bx-ax)*t,ay+(by-ay)*t)}};
+  seg(0,0,A-r,0,10);for(let i=0;i<10;i++){const a=-Math.PI/2+Math.PI/2*i/9;pts.push(A-r+r*Math.cos(a),r+r*Math.sin(a))}seg(A,r,A,B,10);
+  const P=[Po('gO',pts,'tubeO',d+3),Po('gI',pts,'tubeI',d)];
+  P.push(R('fW',-12,-fl/2,12,fl,'steelL',2),R('fF',A-fl/2,B,fl,12,'steelL',2));
+  P.push(...dimH('dA',0,A,0,-70*u,String(A),u));
+  P.push(...dimV('dB',0,B,A,A+90*u,String(B),u));
+  P.push(Tx('dd',A*0.5,50*u,`Труба Ø${d}`,'dtx',13*u),Tx('df',A-fl/2-10*u,B+36*u,`фланец Ø${fl}`,'dtx',13*u));
+const vb=vbFit(-100*u,-130*u,A+170*u,B+90*u);
+  const hot=fdHot('duga',p,[
+    {k:'A',type:'hz',box:{x1:0,x2:A,y:-80*u}},
+    {k:'B',type:'vz',box:{x:A+80*u,y1:0,y2:B}},
+    {k:'d',type:'hz',box:{x1:A*0.5-70*u,x2:A*0.5+70*u,y:45*u}},
+    {k:'fl',type:'hz',box:{x1:A-fl/2-10*u-70*u,x2:A-fl/2-10*u+70*u,y:B+31*u}},
+    {k:'r',type:'hn',box:{x:A-r+r*0.707,y:r-r*0.707},dx:-30,dy:34,text:'R'+r,step:5}]);
+  return {prims:P,vb,u,legend:[['','Фланец к стене и фланец к полу, размеры уточняет менеджер','']],hot};
+}
+function sceneSTAKAN(p){
+  const g=dg('stakan',p),c={neckW:g('neckW'),neckH:g('neckH')},W=g('W'),H=g('H'),u=Math.max((W+360)/VW,(H+260)/(VW*620/900)),P=[];
+  P.push(R('nk',W/2-c.neckW/2,-c.neckH,c.neckW,c.neckH+2,'steel',1),R('nt',W/2-c.neckW/2,-c.neckH,c.neckW,c.neckH*0.7,'thr'));
+  P.push(R('body',0,0,W,H,'steel',p.form==='sq'?4:W/2*0.5));
+  P.push(R('hl',W*0.12,H*0.05,W*0.1,H*0.9,'hl',W*0.04));
+  P.push(...dimH('dW',0,W,H,H+56*u,(p.form==='rd'?'Ø':'')+W,u));
+  P.push(...dimV('dH',0,H,0,-70*u,'H='+H,u));
+  P.push(...dimH('dN',W/2-c.neckW/2,W/2+c.neckW/2,-c.neckH,-c.neckH-44*u,String(c.neckW),u));
+P.push(...dimV('dNH',-c.neckH,0,W/2+c.neckW/2,W/2+c.neckW/2+60*u,String(c.neckH),u));
+  const vb=vbFit(-130*u,-c.neckH-90*u,W+130*u,H+90*u);
+  const hot=fdHot('stakan',p,[
+    {k:'W',type:'hz',box:{x1:0,x2:W,y:H+46*u}},
+    {k:'H',type:'vz',box:{x:-80*u,y1:0,y2:H}},
+    {k:'neckW',type:'hz',box:{x1:W/2-c.neckW/2,x2:W/2+c.neckW/2,y:-c.neckH-54*u}},
+    {k:'neckH',type:'vz',box:{x:W/2+c.neckW/2+50*u,y1:-c.neckH,y2:0}}]);
+  return {prims:P,vb,u,legend:[['','Горловина: размер и резьбу уточняет менеджер','']],hot};
+}
+const SCENES={gs:sceneGS,col:sceneCOL,vs:sceneVS,tow:sceneTOW,zm:sceneZM,kat:sceneKAT,duga:sceneDUGA,stakan:sceneSTAKAN};
+
+/* ============ ДВИЖОК ПЛАВНОЙ АНИМАЦИИ ============ */
+const SVGNS='http://www.w3.org/2000/svg',svg=document.getElementById('dw'),root=document.getElementById('scene');
+const nodes=new Map(); let vbCur=[0,0,900,620],vbTo=vbCur,raf=0,t0=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>1-Math.pow(1-t,3);
+const TAG={rect:'rect',line:'line',circle:'circle',text:'text',poly:'polyline'};
+const clone=a=>JSON.parse(JSON.stringify(a));
+function applyNode(n,k){ // k: 0..1 прогресс
+  const {el,p,from,to}=n,a={};
+  for(const key in to){
+    const f=from[key],t=to[key];
+    a[key]=Array.isArray(t)?(Array.isArray(f)&&f.length===t.length?t.map((v,i)=>f[i]+(v-f[i])*k):t):(typeof t==='number'?(typeof f==='number'?f+(t-f)*k:t):t);
+  }
+  n.cur=a;
+  if(p.t==='rect'){el.setAttribute('x',a.x);el.setAttribute('y',a.y);el.setAttribute('width',Math.max(0,a.w));el.setAttribute('height',Math.max(0,a.h));el.setAttribute('rx',Math.max(0,a.rx||0))}
+  else if(p.t==='line'){el.setAttribute('x1',a.x1);el.setAttribute('y1',a.y1);el.setAttribute('x2',a.x2);el.setAttribute('y2',a.y2)}
+  else if(p.t==='circle'){el.setAttribute('cx',a.cx);el.setAttribute('cy',a.cy);el.setAttribute('r',Math.max(0,a.r))}
+  else if(p.t==='text'){el.setAttribute('x',a.x);el.setAttribute('y',a.y);el.setAttribute('font-size',a.size);
+    el.setAttribute('transform',p.rot?`rotate(${p.rot} ${a.x} ${a.y})`:'');}
+  else if(p.t==='poly'){el.setAttribute('points',a.pts.reduce((s,v,i)=>s+(i%2?',':' ')+v.toFixed(2),'').trim());el.setAttribute('stroke-width',a.w||0)}
+  if(n.fade!==undefined) el.setAttribute('opacity',n.fade===1?k:1-k);
+}
+function setScene(sc,instant){
+  const next=new Map(sc.prims.map(p=>[p.k,p]));
+  for(const[k,n]of nodes){ if(!next.has(k)){n.dead=true;n.fade=0;n.from=clone(n.cur||n.to);n.to=n.from}}
+  for(const p of sc.prims){
+    let n=nodes.get(p.k);
+    if(!n||n.dead){
+      const el=document.createElementNS(SVGNS,TAG[p.t]); root.appendChild(el);
+      n={el,p,cur:null,from:clone(p.a),to:clone(p.a),fade:1};
+      if(n.dead){n.dead=false}
+      nodes.set(p.k,n);
+    }else{
+      n.from=clone(n.cur||n.to);n.to=clone(p.a);n.fade=undefined;n.p=p;
+    }
+    n.p=p;
+    n.el.setAttribute('class',p.c);
+    if(p.t==='text'){n.el.textContent=p.txt;if(p.anchor)n.el.style.textAnchor=p.anchor}
+    if(p.t==='poly'&&p.fill)n.el.setAttribute('fill','');
+    root.appendChild(n.el);
+  }
+  vbTo=sc.vb.slice();
+  if(instant||reduce){ for(const[k,n]of nodes){ if(n.dead){n.el.remove();nodes.delete(k)}else{n.from=n.to;n.fade=undefined;applyNode(n,1)}}
+    vbCur=vbTo.slice();svg.setAttribute('viewBox',vbCur.join(' '));placeHot();return}
+  const vbFrom=vbCur.slice(); t0=performance.now(); cancelAnimationFrame(raf);
+  const tick=now=>{
+    const k=ease(Math.min(1,(now-t0)/420));
+    for(const[key,n]of nodes){applyNode(n,k)}
+    vbCur=vbFrom.map((v,i)=>v+(vbTo[i]-v)*k);svg.setAttribute('viewBox',vbCur.join(' '));placeHot();
+    if(k<1)raf=requestAnimationFrame(tick);
+    else for(const[key,n]of[...nodes]){ if(n.dead){n.el.remove();nodes.delete(key)} else n.fade=undefined }
+  };
+  raf=requestAnimationFrame(tick);
+}
+
+
+/* ============ ПРАВКА НА ЧЕРТЕЖЕ ============ */
+let HOTS=[],HOTEL=new Map(),POPK=null;
+const hotBox=()=>{const sv=document.getElementById('dw'),r=sv.getBoundingClientRect(),vb=vbCur,sc=Math.min(r.width/vb[2],r.height/vb[3]);
+  const ox=(r.width-vb[2]*sc)/2,oy=(r.height-vb[3]*sc)/2;
+  return {w:r.width,h:r.height,sc,X:x=>ox+(x-vb[0])*sc,Y:y=>oy+(y-vb[1])*sc}};
+function placeHot(){
+  if(!HOTS.length)return;
+  const B=hotBox();
+  for(const it of HOTS){
+    const el=HOTEL.get(it.k);if(!el)continue;
+    if(it.type==='chk'||it.type==='thr'||it.type==='hn'){el.style.left=(B.X(it.x)+(it.dx||0))+'px';el.style.top=(B.Y(it.y)+(it.dy||0))+'px'}
+    else if(it.type==='hz'){const a=B.X(it.x1),b=B.X(it.x2),w=Math.max(26,b-a);el.style.left=(a+b)/2+'px';el.style.top=B.Y(it.y)+'px';el.style.width=w+'px';el.style.height='22px'}
+    else if(it.type==='vz'){const a=B.Y(it.y1),b=B.Y(it.y2),h=Math.max(26,b-a);el.style.left=B.X(it.x)+'px';el.style.top=(a+b)/2+'px';el.style.height=h+'px';el.style.width='22px'}
+  }
+  if(POPK)placePop();
+}
+function buildHot(list){
+  const box=document.getElementById('hot');box.innerHTML='';HOTEL=new Map();HOTS=list||[];
+  document.getElementById('hintbar').hidden=!HOTS.length;
+  for(const it of HOTS){
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',it.label);
+    if(it.type==='chk'){b.className='hc chk'+(it.slot?' slot':'');b.textContent=it.text;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(it.on));b.onclick=it.act}
+    else if(it.type==='thr'||it.type==='hn'){b.className='hc thr'+(it.cu?' cu':'');b.textContent=it.text;b.onclick=e=>{e.stopPropagation();openPop(it.k)}}
+    else if(it.type==='hz'||it.type==='vz'){b.className='hz'+(it.type==='vz'?' v':'')+(POPK===it.k?' on':'');b.onclick=e=>{e.stopPropagation();openPop(it.k)}}
+    else if(it.type==='btn'){b.className='hb';b.textContent=it.text;b.onclick=it.act}
+    HOTEL.set(it.k,b);box.appendChild(b);
+  }
+  if(POPK&&!HOTS.some(h=>h.k===POPK))closePop();
+  placeHot();
+  if(POPK)fillPop();
+}
+const pop=()=>document.getElementById('pop');
+function closePop(){POPK=null;pop().hidden=true;for(const el of HOTEL.values())el.classList.remove('on')}
+function openPop(k){POPK=k;fillPop();pop().hidden=false;placePop();for(const[kk,el]of HOTEL)el.classList.toggle('on',kk===k);
+  const inp=pop().querySelector('input');if(inp){inp.focus();inp.select()}}
+function fillPop(){
+  const it=HOTS.find(h=>h.k===POPK),P=pop();if(!it){closePop();return}
+  P.innerHTML='';
+  const h=document.createElement('h4');h.textContent=it.label;P.appendChild(h);
+  if(it.type==='thr'){
+    const row=document.createElement('div');row.className='pos';
+    for(const[v,l]of it.opts){const b=document.createElement('button');b.type='button';b.className='po';b.textContent=l;b.setAttribute('aria-pressed',String(v===it.cur));b.onclick=()=>{it.set(v);closePop()};row.appendChild(b)}
+    P.appendChild(row);return;
+  }
+  const custom=it.shown!==it.def,sm=document.createElement('small');
+  sm.innerHTML=(it.type==='hn'&&it.step===1?'':'<span>мм</span> · ')+'<span>по каталогу:</span> '+it.def+(custom?' · <b style="color:var(--accentT)">на заказ</b>':'')+' · <span>допустимо</span> '+it.lim[0]+'–'+it.lim[1];
+  P.appendChild(sm);
+  const ctl=document.createElement('div');ctl.className='step';
+  const stp=it.step||5,mk=(t,aria,d)=>{const b=document.createElement('button');b.type='button';b.className='sb';b.textContent=t;b.setAttribute('aria-label',aria);b.onclick=()=>it.set(Math.round(it.shown+d));return b};
+  const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.value=it.shown;inp.step=stp;inp.min=it.lim[0];inp.max=it.lim[1];inp.setAttribute('aria-label',it.label);
+  inp.onchange=()=>{if(inp.value!==''&&isFinite(+inp.value))it.set(Math.round(+inp.value));else fillPop()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur();closePop()}if(e.key==='Escape')closePop()};
+  ctl.append(mk('−','Уменьшить',-stp),inp,mk('+','Увеличить',stp));P.appendChild(ctl);
+  const row=document.createElement('div');row.className='row';
+  if(it.all){const b=document.createElement('button');b.type='button';b.textContent=it.all.lbl;b.onclick=()=>{it.all.fn(Math.round(+inp.value||it.shown))};row.appendChild(b)}
+  if(custom){const b=document.createElement('button');b.type='button';b.textContent='По каталогу';b.onclick=()=>it.set(it.def);row.appendChild(b)}
+  const ok=document.createElement('button');ok.type='button';ok.textContent='Готово';ok.onclick=()=>{if(inp.value!==''&&isFinite(+inp.value)&&Math.round(+inp.value)!==it.shown)it.set(Math.round(+inp.value));closePop()};row.appendChild(ok);
+  P.appendChild(row);
+}
+function placePop(){
+  const it=HOTS.find(h=>h.k===POPK),P=pop(),B=hotBox();if(!it)return;
+  let x,y;
+  if(it.type==='hz'){x=(B.X(it.x1)+B.X(it.x2))/2;y=B.Y(it.y)}
+  else if(it.type==='vz'){x=B.X(it.x);y=(B.Y(it.y1)+B.Y(it.y2))/2}
+  else{x=B.X(it.x)+(it.dx||0);y=B.Y(it.y)+(it.dy||0)}
+  const w=P.offsetWidth||236,hh=P.offsetHeight||120;
+  let left=Math.min(Math.max(4,x-w/2),Math.max(4,B.w-w-4)),top=y+20;
+  if(top+hh>B.h-4)top=Math.max(4,y-hh-18);
+  P.style.left=left+'px';P.style.top=top+'px';
+}
+document.addEventListener('pointerdown',e=>{if(POPK&&!e.target.closest('#pop')&&!e.target.closest('.hz')&&!e.target.closest('.hc.thr'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&POPK)closePop()});
+window.addEventListener('resize',()=>{setVW();placeHot()});
+
+/* ============ ИНТЕРФЕЙС ============ */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>ST[ST.fam];
+const DEF=clone(ST);
+function customIf(k,v){
+  const f=ST.fam,p=clone(DEF[f]);
+  if(f==='gs'&&k!=='form'&&k!=='size'&&k!=='dn'){p.form=cur().form;p.size=cur().size;p.dn=cur().dn}
+  if(f==='gs'&&k==='size'){p.form=cur().form}
+  if(f==='gs'&&k==='dn'){p.form=cur().form;p.size=cur().size}
+  if(f==='col'&&k==='size')p.form=cur().form;
+  if(f==='tow'&&k!=='h')p.h=DEF.tow.h;
+  p[k]=v;
+  if(f==='col'&&k==='form')p.size=v==='rd'?89:60;
+  if(f==='gs'&&k==='form'){p.size=GS_SIZES[v][1];p.dn=32}
+  if(f==='gs'&&k==='size'){const d=p.form==='round'?(GS_DN[v]||[32]):[25,32,40];p.dn=d.includes(32)?32:d[0]}
+  return !isStd(f,p);
+}
+function fixDeps(){
+  const p=cur(),f=ST.fam;
+  if(f==='vs'){if(!THR_BOILER.includes(p.bt))p.bt=32;if(!THR_LIST.includes(p.ct))p.ct=25}
+  if(f!=='col'&&FD[f]){
+    p.dim=(p.dim&&typeof p.dim==='object')?p.dim:{};
+    for(const k of Object.keys(p.dim))if(!FD[f].some(it=>it.k===k))delete p.dim[k];
+    for(const it of FD[f]){
+      if(fdOver(p,it.k)==null){delete p.dim[it.k];continue}
+      const ge=dg(f,p),[lo,hi0]=it.lim(p,ge),hi=Math.max(lo,hi0);
+      const v=Math.min(hi,Math.max(lo,Math.round(+p.dim[it.k])));
+      if(v===fdDef(f,p,it.k))delete p.dim[it.k];else p.dim[it.k]=v;
+    }
+  }
+  if(f==='gs'){
+    if(!GS_SIZES[p.form].includes(p.size))p.size=GS_SIZES[p.form][1]||GS_SIZES[p.form][0];
+    const dns=p.form==='round'?(GS_DN[p.size]||[32]):[25,32,40];
+    if(!dns.includes(p.dn))p.dn=dns[dns.length-1]===32&&dns.includes(32)?32:dns[0];
+  }
+  if(f==='col'){
+    if(p.form!=='rd')p.form='sq';
+    {const L=COL_SIZES[p.form==='rd'?'round':'sq'];if(!L.includes(p.size))p.size=p.form==='rd'?89:60}
+    for(const a of['dn','up']){p[a]=(p[a]||[]).slice(0,8).map(v=>v?1:0);while(p[a].length<8)p[a].push(0)}
+    if(!p.dn.some(Boolean)&&!p.up.some(Boolean))p.dn[0]=1;
+    p.dim=p.dim||{};p.pr=p.pr||{};p.cg=p.cg||{};p.cm=(p.cm&&typeof p.cm==='object')?p.cm:{};
+    if(!THR_BOILER.includes(p.bt))p.bt=32;
+    if(!THR_LIST.includes(p.ct))p.ct=25;
+    if(p.side&&!THR_LIST.includes(p.side))p.side=0;
+    for(const k of Object.keys(p.cm)){const i=+k;if(!(i>=0&&i<colPos(p))||!THR_LIST.includes(p.cm[k])||p.cm[k]===p.ct)delete p.cm[k]}
+    const msp=Math.ceil(Math.max(OD[p.ct],...Object.values(p.cm).map(d=>OD[d]),p.side?OD[p.side]:0))+8;
+    const df=colDef(p),lim=CFG.col.lim;
+    for(const k of Object.keys(p.dim).sort((x,y)=>(x==='bh')-(y==='bh'))){      // высоту корпуса проверяем последней
+      let v=Math.round(+p.dim[k]);
+      if(!isFinite(v)||!lim[k]){delete p.dim[k];continue}
+      let lo=lim[k][0];
+      if(k==='pitch'||k==='cgap')lo=Math.max(lo,msp);
+      if(k==='bport')lo=Math.max(lo,Math.ceil(OD[p.bt])+12);
+      if(k==='gap')lo=Math.max(lo,p.prof+30);
+      if(k==='bh'){const c=colDim(p);lo=Math.max(lo,c.bport+60,c.gap+p.prof+20)}
+      v=Math.min(lim[k][1],Math.max(lo,v));
+      if(v===df[k])delete p.dim[k];else p.dim[k]=v;
+    }
+    const cdm=colDim(p);
+    for(const a of['pr','cg']){
+      const g=a==='pr'?cdm.pitch:cdm.cgap,l=lim[a==='pr'?'pitch':'cgap'];
+      for(const k of Object.keys(p[a])){
+        let v=Math.round(+p[a][k]);const i=+k;
+        if(!isFinite(v)||!(i>=0&&i<(a==='pr'?colPos(p):colPos(p)-1))){delete p[a][k];continue}
+        v=Math.min(l[1],Math.max(Math.max(l[0],msp),v));
+        if(v===g)delete p[a][k];else p[a][k]=v;
+      }
+    }
+  }
+}
+function renderTabs(){
+  $('tabs').innerHTML='';
+  for(const f of ORDER){
+    const b=document.createElement('button');b.className='tab';b.textContent=TITLE[f];b.setAttribute('aria-pressed',String(f===ST.fam));
+    b.onclick=()=>{ST.fam=f;ST.qty=1;update(true)};$('tabs').appendChild(b);
+  }
+}
+function renderParams(){
+  const f=ST.fam,p=cur(),box=$('params');box.innerHTML='';
+  for(const pr of params(f,p)){
+    const g=document.createElement('div');g.className='group';
+    g.innerHTML=`<h3>${pr.t}</h3>`;const row=document.createElement('div');row.className='opts';
+    if(pr.num){
+      renderDims(g,p);
+      const det=document.createElement('details');det.className='group fold';det.open=!!ST.openSizes;
+      const sm=document.createElement('summary');const custom=Object.keys(p.dim||{}).length||Object.keys(p.pr||{}).length||Object.keys(p.cg||{}).length;
+      sm.innerHTML=`<h3>${pr.t}</h3>`+(custom?'<span class="sumres cu">на заказ</span>':'');
+      det.appendChild(sm);while(g.children.length>1)det.appendChild(g.children[1]);
+      det.ontoggle=()=>{ST.openSizes=det.open};box.appendChild(det);continue;
+    }
+    if(pr.tog){
+      row.classList.add('tg');
+      for(let i=0;i<8;i++){
+        const b=document.createElement('button');b.className='opt';b.textContent=String(i+1);b.setAttribute('aria-pressed',String(!!p[pr.tog][i]));
+        b.setAttribute('aria-label',(pr.tog==='dn'?'Нижний':'Верхний')+' контур '+(i+1));
+        b.onclick=()=>{p[pr.tog][i]=p[pr.tog][i]?0:1;update()};row.appendChild(b);
+      }
+      g.appendChild(row);
+      if(pr.note){const n=document.createElement('p');n.className='hint';n.textContent=pr.note;g.appendChild(n)}
+      box.appendChild(g);continue;
+    }
+    if(pr.m){
+      for(const[k,l]of pr.m){
+        const b=document.createElement('button');b.className='opt multi';b.textContent=l;b.setAttribute('aria-pressed',String(p.opts.includes(k)));
+        b.onclick=()=>{p.opts=p.opts.includes(k)?p.opts.filter(x=>x!==k):[...p.opts,k];if(f==='col'&&k==='sep'&&p.dim)delete p.dim.bport;update()};row.appendChild(b);
+      }
+    }else for(const op of pr.o){
+      const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',String(p[pr.k]===op.v));
+      b.innerHTML=op.l+(p[pr.k]!==op.v&&customIf(pr.k,op.v)?'<span class="od">на заказ</span>':'');
+      b.onclick=()=>{p[pr.k]=op.v;if(f==='col'&&pr.k==='prof'&&p.dim)delete p.dim.end;if(f==='col'&&pr.k==='form')p.size=op.v==='rd'?89:60;if(f==='col'&&(pr.k==='form'||pr.k==='size')&&p.dim)delete p.dim.bw;fixDeps();update()};row.appendChild(b);
+    }
+    g.appendChild(row);
+    if(pr.note&&!pr.tog){const n=document.createElement('p');n.className='hint';n.textContent=pr.note;g.appendChild(n)}
+    box.appendChild(g);
+  }
+  renderCalc(box,f,p);
+}
+/* поля размеров коллектора: − / значение / + ; значение вводится и подтверждается Enter или уходом из поля */
+function dimRow(g,label,shown,defv,limv,onset,id){
+  const custom=shown!==defv,row=document.createElement('div');row.className='drow';
+  row.innerHTML=`<label for="${id}">${label}<small>по каталогу: ${defv}${custom?' · <b>на заказ</b>':''}</small></label>`;
+  const ctl=document.createElement('div');ctl.className='step';
+  const mk=(t,aria,fn)=>{const b=document.createElement('button');b.type='button';b.className='sb';b.textContent=t;b.setAttribute('aria-label',aria+': '+label);b.onclick=fn;return b};
+  const inp=document.createElement('input');inp.type='number';inp.id=id;inp.inputMode='numeric';inp.value=shown;inp.step=5;inp.min=limv[0];inp.max=limv[1];
+  ctl.append(mk('−','Уменьшить',()=>onset(Math.round(shown-5))),inp,mk('+','Увеличить',()=>onset(Math.round(shown+5))));
+  inp.onchange=()=>{if(inp.value!==''&&isFinite(+inp.value))onset(Math.round(+inp.value));else update()};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+  row.appendChild(ctl);g.appendChild(row);
+}
+function renderFDims(g,p){
+  const f=ST.fam,ge=dg(f,p);
+  for(const it of FD[f])dimRow(g,it.l,ge(it.k),fdDef(f,p,it.k),it.lim(p,ge).map((v,i,a)=>i?Math.max(a[0],v):v),v=>{p.dim[it.k]=v;update()},'fd-'+it.k);
+  const n=document.createElement('p');n.className='hint';n.textContent='Любое отличие от каталога переводит изделие «на заказ». Допустимые значения подставляются автоматически. Введите число и нажмите Enter или коснитесь любого места вне поля.';g.appendChild(n);
+  if(Object.keys(p.dim).length){const b=document.createElement('button');b.type='button';b.className='lnk';b.textContent='Вернуть размеры по каталогу';b.onclick=()=>{p.dim={};update()};g.appendChild(b)}
+}
+function thrRow(g,label,val,onset,id){
+  const row=document.createElement('div');row.className='drow';
+  row.innerHTML=`<label for="${id}">${label}<small>для всех контуров: ${THR[cur().ct]}</small></label>`;
+  const sel=document.createElement('select');sel.id=id;sel.className='sel';
+  for(const d of THR_LIST){const op=document.createElement('option');op.value=d;op.textContent=THR[d];if(d===val)op.selected=true;sel.appendChild(op)}
+  sel.onchange=()=>onset(+sel.value);row.appendChild(sel);g.appendChild(row);
+}
+function renderDims(g,p){
+  if(ST.fam!=='col')return renderFDims(g,p);
+  const df=colDef(p),cd=colDim(p),lim=CFG.col.lim,ge=colGeom(p);
+  const sub=t=>{const e=document.createElement('div');e.className='sub';e.textContent=t;g.appendChild(e)};
+  sub('Корпус гидрострелки («стакан»)');
+  for(const[k,l]of COL_DIMS_BODY)dimRow(g,l,k==='bh'?ge.bh:cd[k],df[k],lim[k],v=>{p.dim[k]=v;update()},'dm-'+k);
+  sub('Коллекторы и патрубки контуров');
+  for(const[k,l]of COL_DIMS_RAIL)dimRow(g,l,cd[k],df[k],lim[k==='pitch'?'pitch':k],v=>{p.dim[k]=v;update()},'dm-'+k);
+  // размеры отдельно для каждого контура
+  const det=document.createElement('details');det.className='per';det.open=!!ST.perOpen;
+  det.innerHTML='<summary>Размеры по каждому контуру</summary><p class="hint">Расстояние от центра подачи до центра обратки у каждого контура и расстояние между соседними контурами.</p>';
+  det.ontoggle=()=>{ST.perOpen=det.open};
+  for(let i=0;i<ge.m;i++){
+    const tg=[p.dn[i]?'Н'+(i+1):'',p.up[i]?'В'+(i+1):''].filter(Boolean).join(', ')||String(i+1);
+    dimRow(det,`Контур ${tg}: подача → обратка`,ge.pairs[i],df.pitch,lim.pitch,v=>{p.pr[i]=v;update()},'pr-'+i);
+    thrRow(det,`Контур ${tg}: резьба`,colCt(p,i),v=>{if(v===p.ct)delete p.cm[i];else p.cm[i]=v;update()},'cm-'+i);
+    if(i<ge.m-1)dimRow(det,`Между контурами ${i+1} и ${i+2}`,ge.gaps[i],df.cgap,lim.cgap,v=>{p.cg[i]=v;update()},'cg-'+i);
+  }
+  g.appendChild(det);
+  const n=document.createElement('p');n.className='hint';
+  n.textContent='Любое отличие от каталога переводит изделие «на заказ». Допустимые значения подставляются автоматически. Введите число и нажмите Enter или коснитесь любого места вне поля.';
+  g.appendChild(n);
+  if(Object.keys(p.dim).length||Object.keys(p.pr).length||Object.keys(p.cg).length){const b=document.createElement('button');b.type='button';b.className='lnk';b.textContent='Вернуть размеры по каталогу';b.onclick=()=>{p.dim={};p.pr={};p.cg={};update()};g.appendChild(b)}
+}
+/* расчёт мощности */
+function renderCalc(box,f,p){
+  if(!['gs','col','vs'].includes(f))return;
+  const C=ST.calc,g=document.createElement('div');g.className='group calc';
+  g.innerHTML='<h3>Расчёт мощности (ориентировочно)</h3>';
+  const chips=(title,list,get,set)=>{
+    const s=document.createElement('div');s.className='sub';s.textContent=title;g.appendChild(s);
+    const r=document.createElement('div');r.className='opts';
+    for(const[v,l]of list){const b=document.createElement('button');b.className='opt';b.textContent=l;b.setAttribute('aria-pressed',String(get()===v));b.onclick=()=>{set(v);update()};r.appendChild(b)}
+    g.appendChild(r);
+  };
+  chips('Перепад температур ΔT, K',[10,15,20,25,30].map(v=>[v,String(v)]),()=>C.dT,v=>C.dT=v);
+  const h=document.createElement('p');h.className='hint';h.textContent='Например, график 80/60 °C — это ΔT = 20 K; тёплый пол 50/40 °C — ΔT = 10 K.';g.appendChild(h);
+  chips('Теплоноситель',Object.entries(CALC.fluids).map(([k,x])=>[k,x.n]),()=>C.fluid,v=>C.fluid=v);
+  chips('Допустимая скорость в патрубках, м/с',CALC.vPort.map(v=>[v,fmt(v,1)]),()=>C.v,v=>C.v=v);
+  const hv=document.createElement('p');hv.className='hint';hv.textContent='Чем выше скорость воды, тем больше шум и износ. Обычно принимают 1,0 м/с; если не уверены, оставьте как есть.';g.appendChild(hv);
+  const m=calcModel(f,p),res=document.createElement('div');res.className='res';
+  res.innerHTML=`<div class="big">до ${fmt(m.max)} кВт</div><div class="ln">предельная мощность при ΔT = ${C.dT} K</div>`+
+    m.lims.map(x=>`<div class="ln">${x[0]}: до ${fmt(x[1])} кВт (${x[3]})</div>`).join('');
+  const fld=(label,sub,val,on)=>{
+    const w=document.createElement('label');w.className='fld';
+    const sp=document.createElement('span');sp.textContent=label;w.appendChild(sp);
+    if(sub){const sm=document.createElement('small');sm.textContent=sub;sp.appendChild(sm)}
+    const i=document.createElement('input');i.type='number';i.min=0;i.max=9999;i.step='any';i.inputMode='decimal';i.value=val>0?val:'';i.placeholder='0';
+    i.onchange=()=>{const v=Math.max(0,Math.min(9999,+i.value||0));on(v);update()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+    w.appendChild(i);w._sp=sp;return w;
+  };
+  const note=document.createElement('p');note.className='hint';note.textContent='Расчёт ориентировочный: Q = 1,163 · G · ΔT (для воды). Окончательно подтверждает инженер.';
+  if(f==='col'){
+    const keys=circKeys(p),s=document.createElement('div');s.className='sub';s.textContent='Нагрузка контуров, кВт';g.appendChild(s);
+    const apcOf=k=>k==='s'?Ain(OD[p.side||p.ct]):Ain(OD[colCt(p,+k.slice(1))]);
+    g.appendChild(fld('Всем контурам сразу','записать одно значение во все',0,v=>{for(const[k]of keys)C.loads[k]=v}));
+    for(const[k,l]of keys){
+      const q=+C.loads[k]||0,w=fld(`Контур ${l}`,'',q,v=>{C.loads[k]=v});
+      if(q>0){const G=flowOf(q),v=velOf(G,apcOf(k)),sm=document.createElement('small');
+        sm.textContent=`${fmt(G,2)} м³/ч · ${fmt(v,2)} м/с${v>C.v?' — выше допустимой':''}`;if(v>C.v)sm.style.color='#ff6b6b';w._sp.appendChild(sm)}
+      g.appendChild(w);
+    }
+    const tot=colLoad(p);
+    if(tot>0){const G=flowOf(tot),vb=velOf(G,Ain(OD[p.bt])),vc=velOf(G,Math.pow(p.prof-2*CALC.wall,2)),ok=tot<=m.max&&vb<=C.v&&vc<=CALC.vBodyCol;
+      res.innerHTML+=`<div class="ln" style="margin-top:8px">Сумма нагрузок: <b>${fmt(tot,1)} кВт</b>, расход ${fmt(G,2)} м³/ч</div>
+      <div class="ln">Скорость в патрубках котла ${fmt(vb,2)} м/с, в коллекторе ${fmt(vc,2)} м/с</div>
+      <div class="ln ${ok?'ok':'bad'}">${ok?'✓ Нагрузка в допустимых пределах':'✕ Превышены допустимые пределы: нужен расчёт инженера'}</div>`}
+  }else{
+    g.appendChild(fld('Нужная мощность, кВт','проверим и подберём размер',+C.need||0,v=>{C.need=v}));
+    const q=+C.need||0;
+    if(q>0){
+      const ap=f==='gs'?gsAreas(p).port:Ain(OD[p.bt]),ab=f==='gs'?gsAreas(p).body:Ain(p.size),G=flowOf(q),vp=velOf(G,ap),vbd=velOf(G,ab),ok=q<=m.max;
+      res.innerHTML+=`<div class="ln" style="margin-top:8px">Расход ${fmt(G,2)} м³/ч; скорость в патрубках ${fmt(vp,2)} м/с, в корпусе ${fmt(vbd,2)} м/с</div>
+        <div class="ln ${ok?'ok':'bad'}">${ok?'✓ Выбранное изделие подходит':'✕ Выбранное изделие не проходит по мощности'}</div>`;
+      const sg=suggest(f,q),same=sg&&Object.keys(sg.set).every(k=>p[k]===sg.set[k]);
+      if(!ok){
+        const b=document.createElement('button');b.type='button';b.className='lnk';
+        if(sg){b.textContent=`Подобрать: ${sg.label} (до ${fmt(sg.q)} кВт)`;b.onclick=()=>{Object.assign(p,sg.set);update()}}
+        else{b.textContent='В линейке нет подходящего: нужен расчёт менеджера';b.disabled=true}
+        res.appendChild(b);
+      }else if(sg&&!same&&sg.q<m.max){
+        const b=document.createElement('button');b.type='button';b.className='lnk';
+        b.textContent=`Минимально достаточный: ${sg.label} (до ${fmt(sg.q)} кВт)`;b.onclick=()=>{Object.assign(p,sg.set);update()};res.appendChild(b);
+      }
+    }
+  }
+  g.appendChild(res);g.appendChild(note);
+  const det=document.createElement('details');det.className='group calc fold';det.open=!!ST.openCalc;
+  const sm=document.createElement('summary');sm.innerHTML='<h3>Расчёт мощности (ориентировочно)</h3><span class="sumres">до '+fmt(m.max)+' кВт</span>';
+  det.appendChild(sm);while(g.children.length>1)det.appendChild(g.children[1]);
+  det.ontoggle=()=>{ST.openCalc=det.open};box.appendChild(det);
+}
+/* подбор минимального подходящего размера: сначала изделия из коллекции, затем с меньшей мощностью */
+function suggest(f,need){
+  const C=ST.calc,out=[];
+  if(f==='gs'){
+    for(const form of['round','sq'])for(const s of GS_SIZES[form])for(const dn of(form==='round'?(GS_DN[s]||[32]):[25,32,40])){
+      const A=gsAreas({form,size:s,dn}),q=Math.min(kwAt(C.v,A.port),kwAt(CALC.vBodyGS,A.body));
+      if(q>=need)out.push({q,std:GS_STD.includes(form+'-'+s+'-'+dn),set:{form,size:s,dn},label:`${form==='round'?'Ø':'□'}${s}, DN${dn}`});
+    }
+  }else{
+    for(const s of CATALOG.vs.sizes){const q=Math.min(kwAt(C.v,Ain(OD[cur().bt])),kwAt(CALC.vBodyGS,Ain(s)));if(q>=need)out.push({q,std:s===CATALOG.vs.stdSize,set:{size:s},label:`Ø${s}`})}
+  }
+  out.sort((a,b)=>(b.std-a.std)||(a.q-b.q));return out[0]||null;
+}
+function renderSum(sc){
+  const f=ST.fam,p=cur(),std=isStd(f,p);
+  $('sum').innerHTML=`<h2>${TITLE[f]}</h2><ul>${lines(f,p).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  <span class="badge ${std?'ok':'custom'}">${std?'Из коллекции':'На заказ'}</span>
+  ${std?'':'<p class="warn">Это изделие вне коллекции. Все детали нужно рассчитать и изготовить отдельно: срок и стоимость менеджер назовёт после расчёта.</p>'}
+  <p class="note" style="margin-top:8px">Стоимость по запросу. Срок поставки уточнит менеджер.</p>
+  <div class="m-only"><div class="legend" style="padding:10px 0 0;border:0">${sc.legend.map(([a,b,c])=>`<span>${a?`<i class="${c}">${a}</i>`:''}${b}</span>`).join('')}</div>
+  <p class="note" style="margin-top:8px">Размеры в мм. Чертёж ориентировочный: точные размеры подтверждает менеджер.</p></div>`;
+  $('art').textContent=article(f,p);
+  $('legend').innerHTML=sc.legend.map(([a,b,c])=>`<span>${a?`<i class="${c}">${a}</i>`:''}${b}</span>`).join('');
+  $('qv').textContent=ST.qty+' шт.';
+}
+function update(instant){
+  fixDeps();setVW();
+  const sc=SCENES[ST.fam](cur());
+  renderTabs();renderParams();renderSum(sc);setScene(sc,instant===true&&nodes.size===0);buildHot(sc.hot||[]);
+}
+$('qm').onclick=()=>{ST.qty=Math.max(1,ST.qty-1);$('qv').textContent=ST.qty+' шт.'};
+$('qp').onclick=()=>{ST.qty=Math.min(999,ST.qty+1);$('qv').textContent=ST.qty+' шт.'};
+
+function orderObj(){
+  const f=ST.fam,p=cur();
+  return {fam:f,title:TITLE[f],article:article(f,p),lines:lines(f,p),std:isStd(f,p),qty:ST.qty};
+}
+function orderText(x){
+  return [x.title,...x.lines,'Артикул: '+x.article,'Количество: '+x.qty+' шт.',x.std?'Из коллекции':'ВНЕ КОЛЛЕКЦИИ: нужен расчёт и изготовление всех деталей'].join('\n');
+}
+const tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined?window.Telegram.WebApp:null;
+$('go').onclick=()=>{
+  const x=orderObj();
+  const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
+  while(bytes(x)>3800&&x.lines.length>6)x.lines.pop();   // Telegram принимает не больше 4096 байт
+  if(tg&&tg.sendData){try{tg.sendData(JSON.stringify(x));return}catch(e){}}
+  $('mtext').textContent=orderText(x);$('modal').classList.add('on');$('mclose').focus();
+};
+$('mclose').onclick=()=>$('modal').classList.remove('on');
+$('mcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mtext').textContent);$('mcopy').textContent='Скопировано'}catch(e){const r=document.createRange();r.selectNodeContents($('mtext'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('mcopy').textContent='Выделено: нажмите Ctrl+C'}};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+if(tg){try{tg.ready();tg.expand()}catch(e){}}
+try{ if(location.protocol==='file:'){const q=new URLSearchParams(location.search);
+  if(q.get('fam'))ST.fam=q.get('fam');
+  for(const[k,v]of q){if(k==='fam')continue;const p=cur();if(k==='dn'||k==='up')p[k]=v.split(',').map(Number);else if(k==='dim'||k==='pr'||k==='cg'||k==='cm'||k==='calc')(k==='calc'?ST:p)[k]=JSON.parse(v);else p[k]=isNaN(+v)?(v.includes(',')?v.split(','):v):+v}
+  window.__st=ST;}}catch(e){}
+$('phone').textContent=CFG.phone;
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>update(),200)});
+update(true);
+window.OVEN={ST,update,setScene,SCENES};
+
+/* ===== Язык (RU/UZ) и тема (день/ночь) ===== */
+(function(){
+  const UZ={"перекладин:": "ko'ndalang quvurlar:", "Нажмите на размер, резьбу или кружок контура прямо на чертеже, чтобы изменить.": "O'zgartirish uchun chizmadagi o'lchamni, rezbani yoki kontur doirachasini bosing.", "Контуры включаются кружками на чертеже: ряд над коллектором — выход вверх, ряд под ним — выход вниз. Резьбу отдельного контура выберите там же, нажав на её значение.": "Konturlar chizmadagi doirachalar bilan yoqiladi: kollektor ustidagi qator — yuqoriga chiqish, ostidagi qator — pastga chiqish. Alohida kontur rezbasini o'sha yerda uning qiymatini bosib tanlang.", "⇄  Котёл слева": "⇄  Qozon chapda", "⇄  Котёл справа": "⇄  Qozon o'ngda", "Сменить сторону подключения котла": "Qozon ulanish tomonini almashtirish", "Изменить значение": "Qiymatni o'zgartirish", "допустимо": "ruxsat etilgan", "Готово": "Tayyor", "По каталогу": "Katalog bo'yicha", "Для всех контуров": "Barcha konturlar uchun", "Для всех промежутков": "Barcha oraliqlar uchun", "Верхний контур": "Yuqori kontur", "Конструктор OVEN": "OVEN konstruktori", "Hardline Inox · конструктор": "Hardline Inox · konstruktor", "Гидрострелка": "Gidrostrelka", "Гидроколлектор": "Gidrokollektor", "Вертикальная стрелка-коллектор": "Vertikal strelka-kollektor", "Полотенцесушитель": "Sochiq quritgich", "Змеевик": "Zmeevik", "Колба (катёл) для электронагрева": "Elektr isitish uchun kolba (katyol)", "Поручень (Duga)": "Tutqich (Duga)", "Стакан": "Stakan", "Изделие": "Mahsulot", "Чертёж": "Chizma", "Чертёж изделия с размерами": "O'lchamli mahsulot chizmasi", "Размеры в мм. Чертёж ориентировочный: точные размеры подтверждает менеджер.": "O'lchamlar mm da. Chizma taxminiy: aniq o'lchamlarni menejer tasdiqlaydi.", "Артикул": "Artikul", "шт.": "dona", "Оформить заявку": "Buyurtmani rasmiylashtirish", "Заявка готова": "Buyurtma tayyor", "Откройте конструктор из Telegram-бота, и заявка уйдёт менеджеру сама. Здесь её можно скопировать и отправить вручную.": "Konstruktorni Telegram-botdan oching, buyurtma menejerga o'zi yuboriladi. Bu yerda uni nusxalab, qo'lda yuborish mumkin.", "Скопировать": "Nusxalash", "Скопировано": "Nusxalandi", "Закрыть": "Yopish", "Выделено: нажмите Ctrl+C": "Belgilandi: Ctrl+C bosing", "Настройки интерфейса": "Interfeys sozlamalari", "Язык интерфейса": "Interfeys tili", "Тема: дневная или ночная": "Mavzu: kunduzgi yoki tungi", "Увеличить": "Oshirish", "Уменьшить": "Kamaytirish", "Количество": "Soni", "Количество:": "Soni:", "Из коллекции": "Kolleksiyadan", "из коллекции": "kolleksiyadan", "На заказ": "Buyurtma bo'yicha", "на заказ": "buyurtma bo'yicha", "по каталогу:": "katalog bo'yicha:", "Материал": "Material", "Нержавеющая сталь AISI 304": "Zanglamaydigan po'lat AISI 304", "Нержавеющая сталь AISI 201": "Zanglamaydigan po'lat AISI 201", "Форма": "Shakl", "Форма корпуса": "Korpus shakli", "Квадратный": "Kvadrat", "Круглый": "Dumaloq", "Прямоугольный": "To'rtburchak", "Цилиндрический": "Silindr shaklida", "квадратный": "kvadrat", "круглый": "dumaloq", "Нет": "Yo'q", "нет": "yo'q", "Больше": "Ko'proq", "Меньше": "Kamroq", "Размер корпуса, мм": "Korpus o'lchami, mm", "Размер, см": "O'lcham, sm", "Размер по каталогу, см": "Katalog bo'yicha o'lcham, sm", "Размер:": "O'lcham:", "Диаметр корпуса, мм": "Korpus diametri, mm", "Диаметр корпуса": "Korpus diametri", "Диаметр патрубков": "Patrubkalar diametri", "Диаметр трубы": "Quvur diametri", "Диаметр фланца": "Flanes diametri", "Диаметр (ширина) корпуса": "Korpus diametri (kengligi)", "Диаметр (ширина) колбы": "Kolba diametri (kengligi)", "Диаметр (ширина) стакана": "Stakan diametri (kengligi)", "Высота": "Balandlik", "Высота:": "Balandlik:", "Высота, мм": "Balandlik, mm", "Высота корпуса": "Korpus balandligi", "Высота колбы": "Kolba balandligi", "Высота стакана": "Stakan balandligi", "высота корпуса": "korpus balandligi", "Высота горловины": "Bo'yin balandligi", "Ширина горловины": "Bo'yin kengligi", "Ширина": "Kenglik", "Ширина (между осями стоек)": "Kenglik (ustunlar o'qlari orasida)", "Длина патрубков": "Patrubkalar uzunligi", "Длина колбы": "Kolba uzunligi", "Длина по вертикали": "Vertikal bo'yicha uzunlik", "Длина по стене": "Devor bo'yicha uzunlik", "Радиус изгиба": "Egilish radiusi", "Количество перекладин": "Ko'ndalang quvurlar soni", "Количество контуров": "Konturlar soni", "Комплектация": "Butlash", "Комплектация:": "Butlash:", "Модель": "Model", "Исполнение": "Ijro", "Длинная": "Uzun", "Короткая": "Qisqa", "длинная": "uzun", "короткая": "qisqa", "Стандарт": "Standart", "Прямой": "To'g'ri", "Дугообразный": "Yoysimon", "Прямой профиль": "To'g'ri profil", "Квадратный 8×8 см": "Kvadrat 8×8 sm", "квадратный 8×8 см": "kvadrat 8×8 sm", "Круглый Ø76 мм": "Dumaloq Ø76 mm", "круглый Ø76 мм": "dumaloq Ø76 mm", "круглый Ø": "dumaloq Ø", "Прямоугольный + расширительный бачок": "To'rtburchak + kengayish baki", "Прямоугольный, 2 нижних патрубка": "To'rtburchak, 2 ta pastki patrubka", "Прямоугольный, 3 нижних патрубка": "To'rtburchak, 3 ta pastki patrubka", "Воздухоотводчик": "Havo chiqargich", "Гильза под датчик": "Datchik gilzasi", "Сливной кран": "Drenaj kran", "Кронштейны": "Kronshteynlar", "Встроенный сепаратор": "O'rnatilgan separator", "Под приварку": "Payvandlash uchun", "Соединение": "Ulanish", "Стандарт профиль": "Standart profil", "Подключение верхнее": "Yuqoridan ulanish", "Подключение нижнее": "Pastdan ulanish", "Подключение левое": "Chapdan ulanish", "Подключение правое": "O'ngdan ulanish", "Верхний": "Yuqori", "Нижний": "Pastki", "базовая": "asosiy", "Нижние патрубки и место под нагреватель по исполнению": "Pastki patrubkalar va isitgich o'rni ijroga qarab", "Это изделие вне коллекции. Все детали нужно рассчитать и изготовить отдельно: срок и стоимость менеджер назовёт после расчёта.": "Bu mahsulot kolleksiyadan tashqarida. Barcha detallarni alohida hisoblash va tayyorlash kerak: muddat va narxni menejer hisob-kitobdan keyin aytadi.", "ВНЕ КОЛЛЕКЦИИ: нужен расчёт и изготовление всех деталей": "KOLLEKSIYADAN TASHQARI: barcha detallar hisoblanadi va tayyorlanadi", "Горловина: размер и резьбу уточняет менеджер": "Bo'yin: o'lcham va rezbani menejer aniqlaydi", "Диаметр трубы и посадочные размеры уточняет менеджер": "Quvur diametri va o'rnatish o'lchamlarini menejer aniqlaydi", "Размер подключения уточняет менеджер": "Ulanish o'lchamini menejer aniqlaydi", "Фланец к стене и фланец к полу, размеры уточняет менеджер": "Devor va pol flanesi, o'lchamlarini menejer aniqlaydi", "Патрубки котла": "Qozon patrubkalari", "Патрубки:": "Patrubkalar:", "Подача котла": "Qozon uzatishi", "Обратка котла": "Qozon qaytishi", "Подача потребителей": "Iste'molchilar uzatishi", "Обратка потребителей": "Iste'molchilar qaytishi", "Подача котла,": "Qozon uzatishi,", "Обратка котла,": "Qozon qaytishi,", "Патрубки контуров,": "Kontur patrubkalari,", "(подача и обратка по очереди)": "(navbat bilan uzatish va qaytish)", "Резьба": "Rezba", "Резьба:": "Rezba:", "резьба": "rezba", "Резьба патрубков котла": "Qozon patrubkalari rezbasi", "Резьба патрубков контуров": "Kontur patrubkalari rezbasi", "Резьба контуров (для всех)": "Konturlar rezbasi (hammasi uchun)", "Резьба отдельных контуров:": "Alohida konturlar rezbasi:", "резьба патрубков котла": "qozon patrubkalari rezbasi", "резьба контуров": "konturlar rezbasi", "резьба отдельных контуров": "alohida konturlar rezbasi", "Для отдельного контура резьбу можно выбрать ниже, в блоке «Размеры по каждому контуру».": "Alohida kontur uchun rezbani pastda, «Har bir kontur o'lchamlari» blokida tanlash mumkin.", "для всех контуров:": "barcha konturlar uchun:", "для всех:": "hammasi uchun:", "Подключение котла": "Qozonni ulash", "Котёл слева": "Qozon chapda", "Котёл справа": "Qozon o'ngda", "котёл": "qozon", "Коллектор": "Kollektor", "Нижние контуры (выход вниз)": "Pastki konturlar (pastga chiqish)", "Верхние контуры (выход вверх)": "Yuqori konturlar (yuqoriga chiqish)", "Номер = положение пары труб от котла. Одна пара труб может дать и нижний, и верхний контур.": "Raqam = quvurlar juftining qozondan joylashuvi. Bitta quvurlar jufti ham pastki, ham yuqori kontur berishi mumkin.", "Боковой контур (с торца)": "Yon kontur (uchidan)", "Боковой контур,": "Yon kontur,", "Боковой контур:": "Yon kontur:", "Нижние контуры (вниз):": "Pastki konturlar (pastga):", "Верхние контуры (вверх):": "Yuqori konturlar (yuqoriga):", "Нижние контуры,": "Pastki konturlar,", "Верхние контуры,": "Yuqori konturlar,", "Профиль коллектора, мм": "Kollektor profili, mm", "Профиль:": "Profil:", "профиль": "profil", "Корпус гидрострелки («стакан»)": "Gidrostrelka korpusi («stakan»)", "Коллекторы и патрубки контуров": "Kollektorlar va kontur patrubkalari", "Корпус (стакан):": "Korpus (stakan):", "Высота корпуса (стакана)": "Korpus (stakan) balandligi", "Ширина корпуса (стакана)": "Korpus (stakan) kengligi", "Длина патрубка котла": "Qozon patrubkasi uzunligi", "длина патрубка котла": "qozon patrubkasi uzunligi", "Расстояние между патрубками котла": "Qozon patrubkalari orasidagi masofa", "расстояние между патрубками котла": "qozon patrubkalari orasidagi masofa", "Расстояние между патрубками": "Patrubkalar orasidagi masofa", "От верха корпуса до верхнего патрубка": "Korpus tepasidan yuqori patrubkagacha", "Подача → обратка (для всех контуров)": "Uzatish → qaytish (barcha konturlar uchun)", "Между контурами (для всех)": "Konturlar orasida (hammasi uchun)", "Отступ до первого патрубка": "Birinchi patrubkagacha masofa", "Отступ до последнего патрубка": "Oxirgi patrubkadan keyingi masofa", "Межосевое расстояние коллекторов": "Kollektorlar o'qlari orasidagi masofa", "Шаг между патрубками контуров": "Kontur patrubkalari qadami", "Размеры по каждому контуру": "Har bir kontur o'lchamlari", "Расстояние от центра подачи до центра обратки у каждого контура и расстояние между соседними контурами.": "Har bir konturda uzatish markazidan qaytish markazigacha masofa va qo'shni konturlar orasidagi masofa.", "Контур": "Kontur", "контур": "kontur", "Между контурами": "Konturlar orasida", "подача → обратка": "uzatish → qaytish", "подача–обратка": "uzatish–qaytish", "Всем контурам сразу": "Barcha konturlarga birdan", "записать одно значение во все": "bitta qiymatni hammasiga yozish", "Труба противоположного коллектора проходит насквозь (пунктир) и выходит рядом с патрубком": "Qarama-qarshi kollektor quvuri teshib o'tadi (punktir) va patrubka yonidan chiqadi", "Вернуть размеры по каталогу": "O'lchamlarni katalog bo'yicha qaytarish", "Размеры, мм (можно изменить по запросу заказчика)": "O'lchamlar, mm (buyurtmachi so'rovi bo'yicha o'zgartirish mumkin)", "Любое отличие от каталога переводит изделие «на заказ». Допустимые значения подставляются автоматически.": "Katalogdan har qanday farq mahsulotni «buyurtma bo'yicha»ga o'tkazadi. Ruxsat etilgan qiymatlar avtomatik qo'yiladi.", "Размеры изменены заказчиком, мм:": "Buyurtmachi o'lchamlarni o'zgartirdi, mm:", "Размеры изменены заказчиком:": "Buyurtmachi o'lchamlarni o'zgartirdi:", "Контуров всего:": "Jami konturlar:", "Контуров:": "Konturlar:", "Подача–обратка по контурам, мм:": "Konturlar bo'yicha uzatish–qaytish, mm:", "Между контурами, мм:": "Konturlar orasida, mm:", "Размеры, мм: подача–обратка": "O'lchamlar, mm: uzatish–qaytish", "межосевое": "o'qlar orasi", "первый отступ": "birinchi masofa", "последний отступ": "oxirgi masofa", "отступы": "masofalar", "расстояние": "masofa", "расстояния между контурами": "konturlar orasidagi masofalar", "расстояние между контурами": "konturlar orasidagi masofa", "подача–обратка по контурам": "konturlar bo'yicha uzatish–qaytish", "между контурами": "konturlar orasida", "форма корпуса (круглый)": "korpus shakli (dumaloq)", "ширина корпуса": "korpus kengligi", "мм, высота": "mm, balandlik", "мм, длина L=": "mm, uzunlik L=", "мм; патрубки котла: длина": "mm; qozon patrubkalari: uzunlik", "см, высота": "sm, balandlik", "Ширина корпуса": "Korpus kengligi", "Расчёт мощности (ориентировочно)": "Quvvat hisobi (taxminiy)", "Перепад температур ΔT, K": "Harorat farqi ΔT, K", "Например, график 80/60 °C — это ΔT = 20 K; тёплый пол 50/40 °C — ΔT = 10 K.": "Masalan, 80/60 °C jadval — bu ΔT = 20 K; issiq pol 50/40 °C — ΔT = 10 K.", "Теплоноситель": "Issiqlik tashuvchi", "Вода": "Suv", "Антифриз ≈40%": "Antifriz ≈40%", "Допустимая скорость в патрубках, м/с": "Patrubkalarda ruxsat etilgan tezlik, m/s", "Нужная мощность, кВт": "Kerakli quvvat, kVt", "Нагрузка контуров, кВт": "Konturlar yuklamasi, kVt", "Нагрузка по контурам, кВт:": "Konturlar bo'yicha yuklama, kVt:", "проверим и подберём размер": "tekshiramiz va o'lchamni tanlaymiz", "предельная мощность при ΔT =": "chegaraviy quvvat, ΔT =", "предельная мощность изделия ≈": "mahsulotning chegaraviy quvvati ≈", "до": "gacha", "(до": "(gacha", "кВт": "kVt", "м/с": "m/s", "м³/ч": "m³/soat", "мм": "mm", "см": "sm", "Расчёт ориентировочный: Q = 1,163 · G · ΔT (для воды). Окончательно подтверждает инженер.": "Hisob taxminiy: Q = 1,163 · G · ΔT (suv uchun). Yakuniy tasdiqni muhandis beradi.", "Расчёт: нагрузка": "Hisob: yuklama", "Подобрать:": "Tanlash:", "Минимально достаточный:": "Minimal yetarli:", "В линейке нет подходящего: нужен расчёт менеджера": "Qatorda mos keladigani yo'q: menejer hisobi kerak", "✓ Выбранное изделие подходит": "✓ Tanlangan mahsulot mos", "✓ Нагрузка в допустимых пределах": "✓ Yuklama ruxsat etilgan chegarada", "✕ Выбранное изделие не проходит по мощности": "✕ Tanlangan mahsulot quvvat bo'yicha mos kelmaydi", "✕ Превышены допустимые пределы: нужен расчёт инженера": "✕ Ruxsat etilgan chegaralar oshib ketdi: muhandis hisobi kerak", "ВНИМАНИЕ: нагрузка выше предельной мощности изделия, нужен расчёт инженера": "DIQQAT: yuklama mahsulotning chegaraviy quvvatidan yuqori, muhandis hisobi kerak", "Расход": "Sarf", "скорость в патрубках": "patrubkalarda tezlik", "в корпусе": "korpusda", "Корпус Ø": "Korpus Ø", "Корпус": "Korpus", "Патрубки DN": "Patrubkalar DN", "Патрубки": "Patrubkalar", "Выбранное изделие": "Tanlangan mahsulot", "Труба": "Quvur", "Труба Ø": "Quvur Ø", "фланец Ø": "flanes Ø", "Нагрузка": "Yuklama", "нагрузка": "yuklama", "Мощность": "Quvvat", "мощность": "quvvat", "Скорость": "Tezlik", "скорость": "tezlik", "Всего": "Jami", "по каталогу": "katalog bo'yicha", "Стоимость по запросу. Срок поставки уточнит менеджер.": "Narxi so'rov bo'yicha. Yetkazib berish muddatini menejer aniqlaydi.", "Тема: дневная (переключить на ночную)": "Mavzu: kunduzgi (tungiga o'tkazish)", "Тема: ночная (переключить на дневную)": "Mavzu: tungi (kunduzgiga o'tkazish)", "слева": "chapda", "справа": "o'ngda", "контуры": "konturlar", "Нижний контур": "Pastki kontur", "Верхний контур": "Yuqori kontur", "Нижние": "Pastki", "Верхние": "Yuqori", "Язык: русский (переключить на узбекский)": "Til: ruscha"};
+  Object.assign(UZ,{"Форма корпуса гидрострелки («стакан»)": "Gidrostrelka korpusi shakli («stakan»)", "Размер корпуса гидрострелки («стакан»), мм": "Gidrostrelka korpusi o'lchami («stakan»), mm", "Чем выше скорость воды, тем больше шум и износ. Обычно принимают 1,0 м/с; если не уверены, оставьте как есть.": "Suv tezligi qancha yuqori bo'lsa, shovqin va yeyilish shuncha ko'p. Odatda 1,0 m/s olinadi; ishonchingiz komil bo'lmasa, o'zgartirmang.", "Любое отличие от каталога переводит изделие «на заказ». Допустимые значения подставляются автоматически. Введите число и нажмите Enter или коснитесь любого места вне поля.": "Katalogdan har qanday farq mahsulotni «buyurtma bo'yicha»ga o'tkazadi. Ruxsat etilgan qiymatlar avtomatik qo'yiladi. Raqamni kiriting va Enter bosing yoki maydondan tashqarini bosing.", "Корпус гидрострелки («стакан»)": "Gidrostrelka korpusi («stakan»)"});
+  const PRE=[[/(?<![А-Яа-яЁё])до (\d+(?:[.,]\d+)?) кВт/g,'$1 kVt gacha'],[/(?<![А-Яа-яЁё])до (\d+(?:[.,]\d+)?)/g,'$1 gacha']];
+  const RULES=[[/(?<![А-Яа-яЁё])Б(?![А-Яа-яЁё])/g,'Yo'],[/(?<![А-Яа-яЁё])([НВ])(\d)/g,(x,l,d)=>(l==='Н'?'P':'Y')+d],[/(?<![А-Яа-яЁё])и(?![А-Яа-яЁё])/g,'va'],[/(?<![А-Яа-яЁё])до (\d+(?:[.,]\d+)?)/g,'$1 gacha'],[/\(до (\d+(?:[.,]\d+)?)/g,'($1 gacha']];
+  for(const k of Object.keys(UZ)){const c=k[0],lc=c.toLowerCase();if(c!==lc&&/[А-ЯЁ]/.test(c)){const lk=lc+k.slice(1);if(!(lk in UZ)){const v=UZ[k];UZ[lk]=v[0].toUpperCase()===v[0]?v[0].toLowerCase()+v.slice(1):v}}}
+  const keys=Object.keys(UZ).sort((a,b)=>b.length-a.length);
+  const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const RX=new RegExp('(?<![А-Яа-яЁё])(?:'+keys.map(esc).join('|')+')(?![А-Яа-яЁё])','g');
+  const LET={'Н':'P','В':'Y','Б':'Yo'};
+  const CYR=/[А-Яа-яЁё]/;
+  let LANG='ru';
+  const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  function tr(t){
+    const m=/^([НВБ])(\d*)$/.exec(t.trim());
+    if(m)return t.replace(m[1],LET[m[1]]);
+    let r=t;
+    for(const[a,b]of PRE)r=r.replace(a,b);
+    r=r.replace(RX,x=>UZ[x]);
+    for(const[a,b]of RULES)r=r.replace(a,b);
+    return r;
+  }
+  const cache=new WeakMap(), attrs=new WeakMap();
+  const AT=['aria-label','title','placeholder'];
+  function pass(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>(n.parentElement&&n.parentElement.closest('[data-nolang],script,style'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    for(const n of nodes){
+      const c=cache.get(n);
+      if(LANG==='uz'){
+        if(c&&n.data===c[1])continue;
+        if(!CYR.test(n.data))continue;
+        const uz=tr(n.data);cache.set(n,[n.data,uz]);if(uz!==n.data)n.data=uz;
+      }else if(c&&n.data===c[1]){n.data=c[0];cache.delete(n)}
+    }
+    for(const el of root.querySelectorAll('[aria-label],[title],[placeholder]')){
+      if(el.closest('[data-nolang]'))continue;
+      let st=attrs.get(el);if(!st){st={};attrs.set(el,st)}
+      for(const a of AT){
+        const v=el.getAttribute(a);if(v===null)continue;const c=st[a];
+        if(LANG==='uz'){
+          if(c&&v===c[1])continue;if(!CYR.test(v))continue;
+          const uz=tr(v);st[a]=[v,uz];if(uz!==v)el.setAttribute(a,uz);
+        }else if(c&&v===c[1]){el.setAttribute(a,c[0]);delete st[a]}
+      }
+    }
+  }
+  let sched=false;
+  const mo=new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;pass(document.body)})});
+  mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+  function setLang(l,save){
+    LANG=l==='uz'?'uz':'ru';if(save)store('oven_lang',LANG);
+    document.documentElement.lang=LANG==='uz'?'uz':'ru';
+    const b=document.getElementById('langBtn');if(b){b.textContent=LANG.toUpperCase();b.title=LANG==='uz'?'Til: oʻzbekcha (ruscha: RU)':'Язык: русский (узбекский: UZ)'}
+    pass(document.body);
+  }
+  /* тема */
+  const themeBtn=document.getElementById('themeBtn');
+  function setTheme(t,save){
+    t=t==='light'?'light':'dark';if(save)store('oven_theme',t);
+    document.documentElement.setAttribute('data-theme',t);
+    if(themeBtn){themeBtn.textContent=t==='light'?'☀':'☾';themeBtn.title=t==='light'?'Тема: дневная (переключить на ночную)':'Тема: ночная (переключить на дневную)';themeBtn.setAttribute('aria-label',themeBtn.title)}
+    const bg=t==='light'?'#f3f5f7':'#14171a',pg=t==='light'?'#e9edf1':'#1a1d21';
+    const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);
+    if(tg){try{tg.setHeaderColor(bg);tg.setBackgroundColor(pg)}catch(e){}}
+  }
+  setTheme(document.documentElement.getAttribute('data-theme'),false);
+  themeBtn&&(themeBtn.onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light',true));
+  const lb=document.getElementById('langBtn');lb&&(lb.onclick=()=>setLang(LANG==='uz'?'ru':'uz',true));
+  let l0=load('oven_lang');
+  if(l0!=='uz'&&l0!=='ru'){
+    const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code;
+    l0=(u==='uz'||(!u&&/^uz/i.test(navigator.language||'')))?'uz':'ru';
+  }
+  setLang(l0,false);
+  window.__setLang=setLang;
+})();
+</script>
+</body>
+</html>
